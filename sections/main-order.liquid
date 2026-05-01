@@ -1,0 +1,180 @@
+<section class="vtx-customer vtx-section" data-section-id="{{ section.id }}">
+  <div class="vtx-container vtx-container--narrow">
+    <a
+      href="{{ routes.account_url }}"
+      class="vtx-btn vtx-btn--ghost vtx-btn--sm"
+      style="margin-bottom:2rem;">
+      {%- render 'icon'
+        , name: 'arrow-left'
+        , size: 14 -%} {{ 'customer.account.title' | t }}
+    </a>
+    <h1 class="vtx-h3 vtx-reveal">{{ 'customer.order.title' | t: name: order.name }}</h1>
+    <p class="vtx-body-sm" style="color:var(--vtx-text-muted);margin-bottom:2.4rem;">{{ 'customer.order.date_html' | t: date: order.created_at | date: '%B %d, %Y' }}</p>
+
+    {%- if order.cancelled -%}
+      <div
+        class="vtx-customer__errors"
+        style="margin-bottom:1.6rem;"
+        role="alert">
+        {{ 'customer.order.cancelled' | t: date: order.cancelled_at | date: '%B %d, %Y' }}
+        {%- if order.cancel_reason_label -%}
+          — {{ 'customer.order.cancelled_reason' | t: reason: order.cancel_reason_label }}{%- endif -%}
+      </div>
+    {%- endif -%}
+
+    <table class="vtx-customer__table vtx-reveal" style="margin-bottom:2.4rem;">
+      <thead>
+        <tr>
+          <th>{{ 'customer.order.product' | t }}</th>
+          <th>{{ 'customer.order.sku' | t }}</th>
+          <th>{{ 'customer.order.price' | t }}</th>
+          <th>{{ 'customer.order.quantity' | t }}</th>
+          <th>{{ 'customer.order.total' | t }}</th>
+        </tr>
+      </thead>
+      <tbody>
+        {%- for line_item in order.line_items -%}
+          <tr>
+            <td>{{ line_item.title | escape }}{%- if line_item.fulfillment -%}<br><small style="color:var(--vtx-neon-primary);">{{ 'customer.order.fulfilled_at' | t: date: line_item.fulfillment.created_at | date: '%B %d, %Y' }}</small>
+              {%- endif -%}
+            </td>
+            <td>{{ line_item.sku | escape }}</td>
+            <td>{{ line_item.price | money }}</td>
+            <td>{{ line_item.quantity }}</td>
+            <td>{{ line_item.final_line_price | money }}</td>
+          </tr>
+        {%- endfor -%}
+      </tbody>
+      <tfoot>
+        <tr>
+          <td colspan="4">{{ 'customer.order.subtotal' | t }}</td>
+          <td>{{ order.subtotal_price | money }}</td>
+        </tr>
+        {%- for discount in order.cart_level_discount_applications -%}
+          <tr>
+            <td colspan="4">{{ 'customer.order.discount' | t }} — {{ discount.title | escape }}</td>
+            <td>-{{ discount.total_allocated_amount | money }}</td>
+          </tr>
+        {%- endfor -%}
+        {%- for shipping_method in order.shipping_methods -%}
+          <tr>
+            <td colspan="4">{{ 'customer.order.shipping' | t }}</td>
+            <td>{{ shipping_method.price | money }}</td>
+          </tr>
+        {%- endfor -%}
+        {%- for tax_line in order.tax_lines -%}
+          <tr>
+            <td colspan="4">{{ 'customer.order.tax' | t }}</td>
+            <td>{{ tax_line.price | money }}</td>
+          </tr>
+        {%- endfor -%}
+        <tr style="font-weight:700;">
+          <td colspan="4">{{ 'customer.order.total' | t }}</td>
+          <td>{{ order.total_price | money }}</td>
+        </tr>
+      </tfoot>
+    </table>
+
+    <div style="display:grid;gap:2.4rem;grid-template-columns:1fr 1fr;" class="vtx-reveal">
+      <div class="vtx-customer__address-card">
+        <h2 class="vtx-h4" style="margin-bottom:1rem;">{{ 'customer.order.billing_address' | t }}</h2>
+        <p class="vtx-badge vtx-badge--primary" style="margin-bottom:.8rem;display:inline-flex;">{{ order.financial_status_label | escape }}</p>
+        <address style="font-style:normal;font-size:1.4rem;line-height:1.7;color:var(--vtx-text-muted);">{{ order.billing_address.formatted | newline_to_br }}</address>
+      </div>
+      <div class="vtx-customer__address-card">
+        <h2 class="vtx-h4" style="margin-bottom:1rem;">{{ 'customer.order.shipping_address' | t }}</h2>
+        <p class="vtx-badge vtx-badge--secondary" style="margin-bottom:.8rem;display:inline-flex;">{{ order.fulfillment_status_label | escape }}</p>
+        <address style="font-style:normal;font-size:1.4rem;line-height:1.7;color:var(--vtx-text-muted);">{{ order.shipping_address.formatted | newline_to_br }}</address>
+      </div>
+    </div>
+  </div>
+</section>
+{%- style -%}
+  .vtx-customer__card {
+    max-width: 46rem;
+    margin-inline: auto;
+    background: var(--vtx-bg-card);
+    border: 1px solid var(--vtx-border-subtle);
+    border-radius: 1.6rem;
+    padding: 3.2rem;
+    display: flex;
+    flex-direction: column;
+    gap: 1.8rem;
+  }
+  .vtx-customer__errors {
+    color: #FF2D78;
+    font-size: 1.4rem;
+    padding: 1rem 1.4rem;
+    background: rgba(255, 45, 120, 0.08);
+    border: 1px solid rgba(255, 45, 120, 0.28);
+    border-radius: 0.8rem;
+  }
+  .vtx-customer__success {
+    color: var(--vtx-neon-primary);
+    font-size: 1.4rem;
+    padding: 1rem 1.4rem;
+    background: rgba(0, 255, 136, 0.07);
+    border: 1px solid rgba(0, 255, 136, 0.2);
+    border-radius: 0.8rem;
+  }
+  .vtx-customer__submit {
+    width: 100%;
+    justify-content: center;
+  }
+  .vtx-customer__alt-link {
+    font-size: 1.4rem;
+    color: var(--vtx-text-muted);
+    text-align: center;
+  }
+  .vtx-customer__alt-link a {
+    color: var(--vtx-neon-secondary);
+  }
+  .vtx-customer__table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 1.4rem;
+  }
+  .vtx-customer__table th {
+    text-align: left;
+    padding: 0.8rem 1rem;
+    font-size: 1.1rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--vtx-text-muted);
+    border-bottom: 1px solid var(--vtx-border-subtle);
+  }
+  .vtx-customer__table td {
+    padding: 1.2rem 1rem;
+    border-bottom: 1px solid var(--vtx-border-subtle);
+    color: var(--vtx-text-secondary);
+  }
+  .vtx-customer__table tr:last-child td {
+    border-bottom: none;
+  }
+  .vtx-customer__table a {
+    color: var(--vtx-neon-secondary);
+  }
+{%- endstyle -%}
+{%- style -%}
+  .vtx-customer__address-card {
+    background: var(--vtx-bg-card);
+    border: 1px solid var(--vtx-border-subtle);
+    border-radius: 1.2rem;
+    padding: 2rem;
+  }
+{%- endstyle -%}
+
+{% schema %}
+  {
+    "name": "Order",
+    "settings": [
+      {
+        "type": "color_scheme",
+        "id": "color_scheme",
+        "label": "Color scheme",
+        "default": "scheme-1"
+      }
+    ]
+  }
+{% endschema %}

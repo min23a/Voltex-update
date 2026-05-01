@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="{{ request.locale.iso_code }}">
+  <head>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="robots" content="noindex, nofollow">
+
+    <title>{{ 'gift_cards.issued.title' | t: value: gift_card.initial_value | money_without_trailing_zeros | strip_html }}</title>
+
+    {%- if settings.favicon != blank -%}
+      <link
+        rel="icon"
+        type="image/png"
+        href="{{ settings.favicon | image_url: width: 32, height: 32 }}">
+    {%- endif -%}
+
+    {%- unless settings.type_header_font.system? and settings.type_body_font.system? -%}
+      <link
+        rel="preconnect"
+        href="https://fonts.shopifycdn.com"
+        crossorigin>
+    {%- endunless -%}
+
+    {{ 'critical.css' | asset_url | stylesheet_tag }}
+    {{ 'voltex-design-system.css' | asset_url | stylesheet_tag }}
+
+    {%- style -%}:root
+    {
+      --vtx-font-body-family: {{ settings.type_body_font.family }}, 
+      {{ settings.type_body_font.fallback_families }};
+      --vtx-font-body-style: {{ settings.type_body_font.style }};
+      --vtx-font-body-weight: {{ settings.type_body_font.weight }};
+      --vtx-font-heading-family: {{ settings.type_header_font.family }}, 
+      {{ settings.type_header_font.fallback_families }};
+      --vtx-font-heading-style: {{ settings.type_header_font.style }};
+      --vtx-font-heading-weight: {{ settings.type_header_font.weight }};
+      --vtx-bg-base: {{ settings.dark_bg_base      | default: '#0A0A0F' }};
+      --vtx-bg-surface: {{ settings.dark_bg_surface   | default: '#0F0F18' }};
+      --vtx-bg-card: {{ settings.dark_bg_card      | default: '#13131E' }};
+      --vtx-bg-elevated: {{ settings.dark_bg_elevated  | default: '#1A1A2A' }};
+      --vtx-text-primary: {{ settings.dark_text_primary   | default: '#EAEAF4' }};
+      --vtx-text-secondary: {{ settings.dark_text_secondary | default: '#A0A0C0' }};
+      --vtx-text-muted: {{ settings.dark_text_muted     | default: '#5A5A7A' }};
+      --vtx-neon-primary: {{ settings.dark_neon_primary   | default: '#00FF88' }};
+      --vtx-neon-secondary: {{ settings.dark_neon_secondary | default: '#00D4FF' }};
+      --vtx-border-subtle: rgba(0, 255, 136, 0.12);
+      --vtx-border-default: rgba(0, 255, 136, 0.26);
+      --vtx-border-strong: rgba(0, 255, 136, 0.55);
+      --vtx-gradient-neon: linear-gradient(90deg, {{ settings.dark_neon_primary | default: '#00FF88' }} 0%, {{ settings.dark_neon_secondary | default: '#00D4FF' }} 100%);
+      --vtx-gradient-button: linear-gradient(135deg, {{ settings.dark_neon_primary | default: '#00FF88' }} 0%, {{ settings.dark_neon_secondary | default: '#00D4FF' }} 100%);
+      --vtx-page-width: {{ settings.page_width | default: 1280 }}px;
+    }
+
+    {{ settings.type_body_font   | font_face: font_display: 'swap' }}
+    {{ settings.type_header_font | font_face: font_display: 'swap' }}
+
+    body {
+      min-height: 100vh;
+      background: var(--vtx-bg-base);
+      color: var(--vtx-text-primary);
+      font-family: var(--vtx-font-body-family, sans-serif);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 4rem 2rem;
+    }
+
+    .vtx-gc-page {
+      width: min(54rem, 100%);
+    }
+    .vtx-gc-logo {
+      text-align: center;
+      margin-bottom: 2.4rem;
+    }
+    .vtx-gc-logo img {
+      max-width: 14rem;
+      max-height: 7rem;
+      object-fit: contain;
+      margin-inline: auto;
+      display: block;
+    }
+    .vtx-gc-logo-text {
+      font-family: var(--vtx-font-heading-family);
+      font-size: 2.8rem;
+      font-weight: 800;
+      background: var(--vtx-gradient-neon);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .vtx-gc-card {
+      background: var(--vtx-bg-card);
+      border: 1px solid var(--vtx-border-default);
+      border-radius: 1.6rem;
+      padding: 3.2rem 2.8rem;
+      box-shadow: 0 4px 40px rgba(0, 0, 0, 0.6)
+      , 0 0 0 1px rgba(0, 255, 136, 0.04);
+      text-align: center;
+    }
+  {%- endstyle -%}
+
+  {{ content_for_header }}
+</head>
+
+<body>
+  <div class="vtx-gc-page">
+
+    <div class="vtx-gc-logo">
+      {%- if settings.logo != blank -%}
+        <img
+          src="{{ settings.logo | image_url: width: 280 }}"
+          srcset="{{ settings.logo | image_url: width: 140 }} 140w, {{ settings.logo | image_url: width: 280 }} 280w"
+          sizes="140px"
+          alt="{{ shop.name | escape }}"
+          width="140"
+          height="{{ settings.logo.height | times: 140 | divided_by: settings.logo.width }}"
+          loading="eager"
+          fetchpriority="high">
+      {%- else -%}
+        <span class="vtx-gc-logo-text">{{ shop.name | escape }}</span>
+      {%- endif -%}
+    </div>
+
+    <div class="vtx-gc-card">
+      {{ content_for_layout }}
+    </div>
+
+  </div>
+</body></html>

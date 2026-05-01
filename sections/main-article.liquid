@@ -1,0 +1,239 @@
+{%- comment -%}
+  main-article.liquid
+  Single blog article page.
+{%- endcomment -%}
+
+<article
+  class="vtx-article vtx-section"
+  data-section-id="{{ section.id }}"
+  itemscope
+  itemtype="https://schema.org/BlogPosting"
+>
+  <div class="vtx-container vtx-container--narrow">
+
+    {%- comment -%} ── Header ── {%- endcomment -%}
+    <header class="vtx-article__header vtx-reveal">
+      <nav class="vtx-article__breadcrumb vtx-body-xs" aria-label="Breadcrumb">
+        <a href="{{ routes.root_url }}">{{ shop.name | escape }}</a>
+        <span aria-hidden="true">/</span>
+        <a href="{{ blog.url }}">{{ blog.title | escape }}</a>
+        <span aria-hidden="true">/</span>
+        <span aria-current="page">{{ article.title | escape }}</span>
+      </nav>
+
+      {%- if article.tags.size > 0 -%}
+        <div class="vtx-article__tags">
+          {%- for tag in article.tags -%}
+            {{ tag | link_to_tag: tag, 'vtx-badge vtx-badge--secondary' }}
+          {%- endfor -%}
+        </div>
+      {%- endif -%}
+
+      <h1 class="vtx-h2 vtx-article__title" itemprop="headline">{{ article.title | escape }}</h1>
+
+      <div class="vtx-article__meta">
+        {%- if section.settings.show_author -%}
+          <span class="vtx-article__author" itemprop="author">
+            {%- render 'icon', name: 'account', size: 14 -%}
+            {{ article.author | escape }}
+          </span>
+        {%- endif -%}
+        {%- if section.settings.show_date -%}
+          <time class="vtx-article__date" datetime="{{ article.published_at | date: '%Y-%m-%dT%H:%M:%SZ' }}" itemprop="datePublished">
+            {%- render 'icon', name: 'info', size: 14 -%}
+            {{ article.published_at | date: '%B %d, %Y' }}
+          </time>
+        {%- endif -%}
+        {%- if article.comments_count > 0 and blog.comments_enabled? -%}
+          <span class="vtx-article__comments-count">
+            {{ 'blogs.article.comments' | t: count: article.comments_count }}
+          </span>
+        {%- endif -%}
+      </div>
+    </header>
+
+    {%- comment -%} ── Featured image ── {%- endcomment -%}
+    {%- if article.image -%}
+      <div class="vtx-article__image vtx-reveal" itemprop="image">
+        <img
+          src="{{ article.image | image_url: width: 1000 }}"
+          srcset="{{ article.image | image_url: width: 600 }} 600w, {{ article.image | image_url: width: 1000 }} 1000w"
+          sizes="(min-width: 990px) 72rem, 100vw"
+          alt="{{ article.image.alt | default: article.title | escape }}"
+          width="{{ article.image.width }}"
+          height="{{ article.image.height }}"
+          loading="eager"
+          fetchpriority="high"
+        >
+      </div>
+    {%- endif -%}
+
+    {%- comment -%} ── Content ── {%- endcomment -%}
+    <div class="vtx-article__content rte vtx-reveal" itemprop="articleBody">
+      {{ article.content }}
+    </div>
+
+    {%- comment -%} ── Share ── {%- endcomment -%}
+    {%- if section.settings.show_share -%}
+      <div class="vtx-article__share vtx-reveal">
+        {%- render 'share-button',
+          share_url: request.origin | append: article.url,
+          share_title: article.title
+        -%}
+      </div>
+    {%- endif -%}
+
+    {%- comment -%} ── Back to blog ── {%- endcomment -%}
+    <div class="vtx-article__back vtx-reveal">
+      <a href="{{ blog.url }}" class="vtx-btn vtx-btn--ghost vtx-btn--sm">
+        {%- render 'icon', name: 'arrow-left', size: 14 -%}
+        {{ 'blogs.article.back_to_blog' | t }}
+      </a>
+    </div>
+
+    {%- comment -%} ── Comments ── {%- endcomment -%}
+    {%- if blog.comments_enabled? -%}
+      <section class="vtx-article__comments" aria-label="Comments">
+        <h2 class="vtx-h3 vtx-article__comments-title">
+          {{- 'blogs.article.comments' | t: count: article.comments_count -}}
+        </h2>
+
+        {%- if article.comments.size > 0 -%}
+          <div class="vtx-article__comment-list">
+            {%- for comment in article.comments -%}
+              <div class="vtx-article__comment" id="comment-{{ comment.id }}">
+                <div class="vtx-article__comment-meta">
+                  <strong class="vtx-article__comment-author">{{ comment.author | escape }}</strong>
+                  <time datetime="{{ comment.created_at | date: '%Y-%m-%dT%H:%M:%SZ' }}" class="vtx-body-xs" style="color:var(--vtx-text-muted);">
+                    {{ comment.created_at | date: '%B %d, %Y' }}
+                  </time>
+                </div>
+                <div class="vtx-article__comment-body">{{ comment.content }}</div>
+              </div>
+            {%- endfor -%}
+          </div>
+        {%- endif -%}
+
+        {%- form 'new_comment', article, id: 'vtx-comment-form' -%}
+          <h3 class="vtx-h4" style="margin-bottom:1.6rem;">{{ 'blogs.article.comment_form_title' | t }}</h3>
+
+          {%- if form.posted_successfully? -%}
+            <p class="vtx-article__comment-success" role="status">
+              {%- render 'icon', name: 'check', size: 16 -%}
+              {%- if blog.moderated? -%}{{ 'blogs.article.success_moderated' | t }}
+              {%- else -%}{{ 'blogs.article.success' | t }}{%- endif -%}
+            </p>
+          {%- elsif form.errors -%}
+            <div class="vtx-article__comment-errors" role="alert">{{ form.errors | default_errors }}</div>
+          {%- endif -%}
+
+          {%- unless form.posted_successfully? -%}
+            <div class="vtx-article__comment-form">
+              <div class="vtx-contact__row vtx-contact__row--2">
+                <div class="vtx-field-group">
+                  <label class="vtx-label" for="vtx-comment-author">{{ 'blogs.article.name' | t }}</label>
+                  <input id="vtx-comment-author" type="text" name="comment[author]" class="vtx-field" value="{{ form.author }}" required>
+                </div>
+                <div class="vtx-field-group">
+                  <label class="vtx-label" for="vtx-comment-email">{{ 'blogs.article.email' | t }}</label>
+                  <input id="vtx-comment-email" type="email" name="comment[email]" class="vtx-field" value="{{ form.email }}" required>
+                </div>
+              </div>
+              <div class="vtx-field-group">
+                <label class="vtx-label" for="vtx-comment-body">{{ 'blogs.article.message' | t }}</label>
+                <textarea id="vtx-comment-body" name="comment[body]" class="vtx-field" rows="5" required>{{ form.body }}</textarea>
+              </div>
+              <button type="submit" class="vtx-btn vtx-btn--primary" style="align-self:flex-start;">
+                {{ 'blogs.article.post' | t }}
+              </button>
+            </div>
+          {%- endunless -%}
+
+          {%- if blog.moderated? -%}
+            <p class="vtx-body-xs" style="color:var(--vtx-text-muted);margin-top:1rem;">{{ 'blogs.article.moderated' | t }}</p>
+          {%- endif -%}
+        {%- endform -%}
+      </section>
+    {%- endif -%}
+
+  </div>
+</article>
+
+{%- style -%}
+  .vtx-article__breadcrumb {
+    display: flex; align-items: center; gap: 0.6rem;
+    color: var(--vtx-text-muted); margin-bottom: 2rem;
+  }
+  .vtx-article__breadcrumb a { color: var(--vtx-text-muted); text-decoration: none; }
+  .vtx-article__breadcrumb a:hover { color: var(--vtx-neon-primary); }
+  .vtx-article__tags { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 1.2rem; }
+  .vtx-article__tags a { text-decoration: none; }
+  .vtx-article__title { margin-bottom: 1.6rem; }
+  .vtx-article__meta { display: flex; flex-wrap: wrap; gap: 1.6rem; align-items: center; color: var(--vtx-text-muted); font-size: 1.3rem; margin-bottom: 2.4rem; }
+  .vtx-article__author, .vtx-article__date { display: flex; align-items: center; gap: 0.4rem; }
+  .vtx-article__image { margin-bottom: 3.2rem; border-radius: var(--vtx-media-radius, 1.2rem); overflow: hidden; border: 1px solid var(--vtx-border-subtle); }
+  .vtx-article__image img { width: 100%; height: auto; display: block; }
+  .vtx-article__content { margin-bottom: 4rem; }
+  .vtx-article__share { margin-bottom: 2.4rem; }
+  .vtx-article__back  { margin-bottom: 4rem; }
+
+  .vtx-article__comments { border-top: 1px solid var(--vtx-border-subtle); padding-top: 4rem; margin-top: 4rem; }
+  .vtx-article__comments-title { margin-bottom: 2.4rem; }
+  .vtx-article__comment-list { display: flex; flex-direction: column; gap: 2rem; margin-bottom: 4rem; }
+  .vtx-article__comment {
+    background: var(--vtx-bg-card); border: 1px solid var(--vtx-border-subtle);
+    border-radius: 1rem; padding: 2rem;
+  }
+  .vtx-article__comment-meta { display: flex; gap: 1rem; align-items: baseline; margin-bottom: 0.8rem; }
+  .vtx-article__comment-author { color: var(--vtx-text-primary); }
+  .vtx-article__comment-body { font-size: 1.5rem; line-height: 1.65; color: var(--vtx-text-secondary); }
+  .vtx-article__comment-form { display: flex; flex-direction: column; gap: 1.4rem; }
+  .vtx-contact__row { display: grid; gap: 1.4rem; }
+  .vtx-contact__row--2 { grid-template-columns: 1fr 1fr; }
+  @media screen and (max-width: 749px) { .vtx-contact__row--2 { grid-template-columns: 1fr; } }
+  .vtx-article__comment-success {
+    display: flex; align-items: center; gap: 0.8rem;
+    color: var(--vtx-neon-primary); font-size: 1.5rem; font-weight: 600;
+    padding: 1.2rem 1.6rem; background: rgba(0,255,136,0.07);
+    border: 1px solid rgba(0,255,136,0.2); border-radius: 0.8rem;
+    margin-bottom: 1.6rem;
+  }
+  .vtx-article__comment-errors {
+    color: #FF2D78; font-size: 1.4rem;
+    padding: 1rem 1.4rem; background: rgba(255,45,120,0.08);
+    border: 1px solid rgba(255,45,120,0.28); border-radius: 0.8rem;
+    margin-bottom: 1.6rem;
+  }
+{%- endstyle -%}
+
+{% schema %}
+{
+  "name": "Blog post",
+  "settings": [
+    {
+      "type": "checkbox",
+      "id": "show_author",
+      "label": "Show author",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_date",
+      "label": "Show date",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_share",
+      "label": "Show share button",
+      "default": true
+    },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Color scheme",
+      "default": "scheme-1"
+    }
+  ]
+}
+{% endschema %}

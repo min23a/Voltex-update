@@ -1,0 +1,76 @@
+{%- comment -%}
+  cart-tray-footer.liquid
+  Renders the checkout CTA and subtotal inside the cart drawer footer.
+{%- endcomment -%}
+
+{%- if cart.item_count > 0 -%}
+
+  {%- comment -%} Cart-level discounts {%- endcomment -%}
+  {%- if cart.cart_level_discount_applications.size > 0 -%}
+    <div class="vtx-cart-tray__discounts">
+      {%- for discount in cart.cart_level_discount_applications -%}
+        <div class="vtx-cart-tray__discount-row">
+          <span class="vtx-cart-tray__discount-label">
+            {%- render 'icon', name: 'tag', size: 14 -%}
+            {{ discount.title | escape }}
+          </span>
+          <span class="vtx-cart-tray__discount-amount">-{{ discount.total_allocated_amount | money }}</span>
+        </div>
+      {%- endfor -%}
+    </div>
+  {%- endif -%}
+
+  {%- comment -%} Subtotal {%- endcomment -%}
+  <div class="vtx-cart-tray__subtotal-row">
+    <span class="vtx-cart-tray__subtotal-label">{{ 'cart.general.estimated_total' | t }}</span>
+    <span class="vtx-cart-tray__subtotal-price">{{ cart.total_price | money }}</span>
+  </div>
+
+  {%- comment -%} Tax / shipping note {%- endcomment -%}
+  <p class="vtx-cart-tray__tax-note">
+    {%- if cart.taxes_included and shop.shipping_policy.body != blank -%}
+      {{ 'cart.general.taxes_included_shipping_at_checkout' | t }}
+    {%- elsif cart.taxes_included -%}
+      {{ 'cart.general.taxes_included_shipping_at_checkout' | t }}
+    {%- elsif shop.shipping_policy.body != blank -%}
+      {{ 'cart.general.taxes_and_shipping_policy_at_checkout_html' | t: link: shop.shipping_policy.url }}
+    {%- else -%}
+      {{ 'cart.general.taxes_and_shipping_policy_at_checkout_html' | t: link: routes.cart_url }}
+    {%- endif -%}
+  </p>
+
+  {%- comment -%} Checkout CTA {%- endcomment -%}
+  <a href="{{ routes.checkout }}" class="vtx-cart-tray__checkout" role="button">
+    {%- render 'icon', name: 'lock', size: 16 -%}
+    {{ 'cart.general.checkout' | t }}
+  </a>
+
+  {%- comment -%} View cart link {%- endcomment -%}
+  <a href="{{ routes.cart_url }}" class="vtx-cart-tray__view-cart">
+    {{ 'cart.general.view_cart' | t: count: cart.item_count }}
+  </a>
+
+  {%- comment -%} Cart note {%- endcomment -%}
+  {%- if settings.show_cart_note -%}
+    <div class="vtx-cart-tray__note">
+      <button
+        class="vtx-cart-tray__note-toggle"
+        type="button"
+        data-vtx-note-toggle
+        aria-expanded="false"
+      >
+        {%- render 'icon', name: 'plus', size: 14 -%}
+        {{ 'cart.general.note' | t }}
+      </button>
+      <textarea
+        class="vtx-cart-tray__note-field"
+        name="note"
+        placeholder="{{ 'cart.general.note_placeholder' | t }}"
+        data-vtx-note-field
+        hidden
+        aria-label="{{ 'cart.general.note' | t }}"
+      >{{ cart.note }}</textarea>
+    </div>
+  {%- endif -%}
+
+{%- endif -%}

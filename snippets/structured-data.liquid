@@ -1,0 +1,135 @@
+{%- comment -%}
+  structured-data.liquid
+  Outputs JSON-LD structured data for SEO.
+  Called from layout/theme.liquid <head>.
+  No external libraries, no inline scripts. Pure Liquid → JSON-LD.
+{%- endcomment -%}
+
+{%- if request.page_type == 'product' -%}
+  {%- liquid
+    assign product_url = shop.url | append: product.url
+    assign first_variant = product.selected_or_first_available_variant
+  -%}
+  <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "Product",
+      "name": {{ product.title | json }},
+      "url": {{ product_url | json }},
+      "description": {{ product.description | strip_html | truncate: 5000 | json }},
+      "sku": {{ first_variant.sku | json }},
+      "brand": {
+        "@type": "Brand",
+        "name": {{ product.vendor | json }}
+      },
+      {% if product.featured_image %}
+        "image" : [{{ product.featured_image | image_url: width: 1200 | prepend: 'https:' | json }}],
+        {% endif %}
+        "offers": [
+          {% for variant in product.variants %}
+            {
+              "@type": "Offer",
+              "priceCurrency": {{ cart.currency.iso_code | json }},
+              "price": {{ variant.price | money_without_currency | json }},
+              "availability": {% if variant.available %} "https://schema.org/InStock"{% else %}"https://schema.org/OutOfStock"{% endif %},
+              "url": {{ product_url | json }},
+              "sku": {{ variant.sku | json }},
+              "name": {{ variant.title | json }},
+              "seller": {
+                "@type": "Organization",
+                "name": {{ shop.name | json }}
+              }
+            }{% unless forloop.last %},{% endunless %}
+          {% endfor %}
+        ]
+      }
+  </script>
+
+{%- elsif request.page_type == 'article' -%}
+  {%- assign article_url = shop.url | append: article.url -%}
+  <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "Article",
+      "headline": {{ article.title | json }},
+      "url": {{ article_url | json }},
+      "datePublished": {{ article.published_at | date: '%Y-%m-%dT%H:%M:%SZ' | json }},
+      "dateModified": {{ article.updated_at | date: '%Y-%m-%dT%H:%M:%SZ' | json }},
+      "author": {
+        "@type": "Person",
+        "name": {{ article.author | json }}
+      },
+      "publisher": {
+        "@type": "Organization",
+        "name": {{ shop.name | json }}{% if settings.logo %},
+        "logo" : {
+          "@type": "ImageObject",
+          "url": {{ settings.logo | image_url: width: 600 | prepend: 'https:' | json }}
+        }{% endif %}
+    },
+    "description": {{ article.excerpt_or_content | strip_html | truncate: 300 | json }} {% if article.image %},
+      "image": {{ article.image | image_url: width: 1200 | prepend: 'https:' | json }}
+      {% endif %}
+    }
+  </script>
+
+{%- elsif request.page_type == 'index' -%}
+  <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "WebSite",
+      "name": {{ shop.name | json }},
+      "url": {{ shop.url | json }},
+      "potentialAction": {
+        "@type": "SearchAction",
+        "target": {
+          "@type": "EntryPoint",
+          {%- assign search_action_url = shop.url | append: '/search?q=' | append: '{search_term_string}' -%} "urlTemplate": {{ search_action_url | json }}
+        },
+        "query-input": "required name=search_term_string"
+      }
+    }
+  </script>
+  <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "Organization",
+      "name": {{ shop.name | json }},
+      "url": {{ shop.url | json }} {% if settings.logo %},
+        "logo": {{ settings.logo | image_url: width: 600 | prepend: 'https:' | json }}
+        {% endif %}
+        {% if settings.social_facebook_link != blank or settings.social_instagram_link != blank or settings.social_twitter_link != blank %},
+          "sameAs" : [{% assign social_links = '' %}
+            {% if settings.social_facebook_link  != blank %}
+              {% assign social_links = social_links | append: settings.social_facebook_link  | append: '|' %}{% endif %} {% if settings.social_instagram_link != blank %}
+                {% assign social_links = social_links | append: settings.social_instagram_link | append: '|' %}{% endif %} {% if settings.social_twitter_link   != blank %}
+                  {% assign social_links = social_links | append: settings.social_twitter_link   | append: '|' %}{% endif %} {% if settings.social_youtube_link   != blank %}
+                    {% assign social_links = social_links | append: settings.social_youtube_link   | append: '|' %}{% endif %} {% if settings.social_tiktok_link    != blank %}
+                      {% assign social_links = social_links | append: settings.social_tiktok_link    | append: '|' %}{% endif %} {% assign social_arr = social_links | split: '|' %}
+                      {% for link in social_arr %}{% unless link == blank %}"{{ link }}"{% unless forloop.last %},{% endunless %}{% endunless %}{% endfor %}]
+                {% endif %}
+              }
+  </script>
+
+{%- elsif request.page_type == 'collection' -%}
+  {%- assign breadcrumb_url = shop.url | append: collection.url -%}
+  <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": {{ 'collections.general.breadcrumb_title' | t | json }},
+          "item": {{ shop.url | append: '/collections' | json }}
+        }, {
+          "@type": "ListItem",
+          "position": 2,
+          "name": {{ collection.title | json }},
+          "item": {{ breadcrumb_url | json }}
+        }
+      ]
+    }
+  </script>
+{%- endif -%}

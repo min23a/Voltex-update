@@ -1,0 +1,529 @@
+{%- comment -%}
+  main-collection.liquid
+  Collection page: filter sidebar/drawer + sort + product grid + pagination.
+  Uses VtxFacets custom element for live filtering.
+{%- endcomment -%}
+
+{%- liquid
+  assign sort_by        = collection.sort_by | default: collection.default_sort_by
+  assign current_filter = collection.filters
+  assign active_filters = 0
+  for filter in collection.filters
+    assign active_filters = active_filters | plus: filter.active_values.size
+    if filter.type == 'price_range'
+      if filter.min_value.value or filter.max_value.value
+        assign active_filters = active_filters | plus: 1
+      endif
+    endif
+  endfor
+  assign show_filter_counts = section.settings.show_filter_count
+  assign products_per_row   = section.settings.products_per_row | default: 3
+  assign enable_filters     = section.settings.enable_filters
+  assign enable_sorting     = section.settings.enable_sorting
+-%}
+
+<section
+  class="vtx-collection vtx-section"
+  data-section-id="{{ section.id }}"
+  aria-label="{{ collection.title | escape }}"
+>
+  <div class="vtx-container">
+
+    {%- comment -%} ── Collection header ── {%- endcomment -%}
+    <div class="vtx-collection__header vtx-reveal">
+      <div>
+        <h1 class="vtx-h2 vtx-collection__title">{{ collection.title | escape }}</h1>
+        {%- if collection.description != blank -%}
+          <div class="vtx-collection__desc vtx-body">{{ collection.description }}</div>
+        {%- endif -%}
+      </div>
+      <p class="vtx-collection__count vtx-body-xs" data-vtx-product-count aria-live="polite">
+        {{ 'collections.general.products_count' | t: count: collection.products_count }}
+      </p>
+    </div>
+
+    {%- comment -%} ── Toolbar: filter toggle + sort ── {%- endcomment -%}
+    {%- if enable_filters or enable_sorting -%}
+      <div class="vtx-collection__toolbar vtx-reveal">
+        <div class="vtx-collection__toolbar-left">
+          {%- if enable_filters -%}
+            <button
+              class="vtx-btn vtx-btn--ghost vtx-btn--sm vtx-collection__filter-toggle"
+              type="button"
+              data-vtx-filter-toggle
+              aria-expanded="false"
+              aria-controls="vtx-filter-panel"
+            >
+              {%- render 'icon', name: 'filter', size: 16 -%}
+              {{ 'collections.general.filter_and_sort' | t }}
+              {%- if active_filters > 0 -%}
+                <span class="vtx-collection__filter-badge">{{ active_filters }}</span>
+              {%- endif -%}
+            </button>
+
+            {%- comment -%} Active filter pills ── {%- endcomment -%}
+            {%- if active_filters > 0 -%}
+              <div class="vtx-collection__active-filters" aria-label="{{ 'collections.general.filter_button' | t }}">
+                {%- for filter in collection.filters -%}
+                  {%- for val in filter.active_values -%}
+                    <vtx-facet-remove>
+                      <a
+                        href="{{ val.url_to_remove }}"
+                        class="vtx-collection__active-filter"
+                        data-vtx-remove-filter
+                        aria-label="{{ 'collections.filters.clear_filter' | t }}: {{ val.label | escape }}"
+                      >
+                        {{ val.label | escape }}
+                        {%- render 'icon', name: 'close', size: 12 -%}
+                      </a>
+                    </vtx-facet-remove>
+                  {%- endfor -%}
+                  {%- if filter.type == 'price_range' -%}
+                    {%- if filter.min_value.value or filter.max_value.value -%}
+                      <vtx-facet-remove>
+                        <a
+                          href="{{ filter.url_to_remove }}"
+                          class="vtx-collection__active-filter"
+                          data-vtx-remove-filter
+                        >
+                          {%- if filter.min_value.value -%}{{ filter.min_value.value | money }}{%- else -%}{{ 0 | money }}{%- endif -%}
+                          &ndash;
+                          {%- if filter.max_value.value -%}{{ filter.max_value.value | money }}{%- else -%}{{ filter.range_max | money }}{%- endif -%}
+                          {%- render 'icon', name: 'close', size: 12 -%}
+                        </a>
+                      </vtx-facet-remove>
+                    {%- endif -%}
+                  {%- endif -%}
+                {%- endfor -%}
+                <a href="{{ collection.url }}" class="vtx-collection__clear-all">
+                  {{ 'collections.general.clear_all' | t }}
+                </a>
+              </div>
+            {%- endif -%}
+          {%- endif -%}
+        </div>
+
+        <div class="vtx-collection__toolbar-right">
+          {%- comment -%} View toggle ── {%- endcomment -%}
+          <div class="vtx-collection__view-toggle" role="group" aria-label="Grid view">
+            <button class="vtx-view-btn vtx-view-btn--active" data-vtx-view="grid" type="button" aria-pressed="true" aria-label="Grid view">
+              {%- render 'icon', name: 'grid', size: 18 -%}
+            </button>
+            <button class="vtx-view-btn" data-vtx-view="list" type="button" aria-pressed="false" aria-label="List view">
+              {%- render 'icon', name: 'list', size: 18 -%}
+            </button>
+          </div>
+
+          {%- if enable_sorting -%}
+            <label class="vtx-sr-only" for="vtx-sort-{{ section.id }}">{{ 'collections.sorting.title' | t }}</label>
+            <select
+              id="vtx-sort-{{ section.id }}"
+              class="vtx-field vtx-collection__sort-select"
+              name="sort_by"
+              data-vtx-sort-by
+              aria-label="{{ 'collections.sorting.title' | t }}"
+            >
+              {%- for option in collection.sort_options -%}
+                <option value="{{ option.value }}" {% if option.value == sort_by %}selected{% endif %}>
+                  {{ option.name | escape }}
+                </option>
+              {%- endfor -%}
+            </select>
+          {%- endif -%}
+        </div>
+      </div>
+    {%- endif -%}
+
+    <div class="vtx-collection__body">
+
+      {%- comment -%} ── Filter panel ── {%- endcomment -%}
+      {%- if enable_filters and collection.filters.size > 0 -%}
+        <vtx-facets
+          id="vtx-filter-panel"
+          class="vtx-filter-panel"
+          data-sections="{{ section.id }}"
+          aria-label="{{ 'collections.general.filter_button' | t }}"
+          hidden
+        >
+          <form data-vtx-facets-form>
+            <input type="hidden" name="sort_by" value="{{ sort_by }}">
+            {%- for filter in collection.filters -%}
+              <details class="vtx-filter-group" open>
+                <summary class="vtx-filter-group__trigger">
+                  <span>{{ filter.label | escape }}</span>
+                  {%- if filter.active_values.size > 0 -%}
+                    <span class="vtx-filter-group__count">{{ filter.active_values.size }}</span>
+                  {%- endif -%}
+                  {%- render 'icon', name: 'chevron-down', size: 14 -%}
+                </summary>
+
+                <div class="vtx-filter-group__body">
+                  {%- if filter.type == 'list' -%}
+                    <ul class="vtx-filter-list" role="list">
+                      {%- for val in filter.values -%}
+                        <li role="listitem">
+                          <label class="vtx-filter-option">
+                            <input
+                              type="checkbox"
+                              name="{{ val.param_name }}"
+                              value="{{ val.value }}"
+                              {% if val.active %}checked{% endif %}
+                              {% if val.count == 0 and val.active == false %}disabled{% endif %}
+                              class="vtx-filter-option__input"
+                            >
+                            <span class="vtx-filter-option__label">{{ val.label | escape }}</span>
+                            {%- if show_filter_counts -%}
+                              <span class="vtx-filter-option__count">({{ val.count }})</span>
+                            {%- endif -%}
+                          </label>
+                        </li>
+                      {%- endfor -%}
+                    </ul>
+
+                  {%- elsif filter.type == 'price_range' -%}
+                    <div class="vtx-filter-price">
+                      <div class="vtx-filter-price__inputs">
+                        <div class="vtx-field-group">
+                          <label class="vtx-label" for="vtx-filter-min-{{ section.id }}">{{ 'collections.filters.price' | t }} (min)</label>
+                          <input
+                            id="vtx-filter-min-{{ section.id }}"
+                            type="number"
+                            name="{{ filter.min_value.param_name }}"
+                            value="{{ filter.min_value.value | divided_by: 100 }}"
+                            min="0"
+                            max="{{ filter.range_max | divided_by: 100 }}"
+                            placeholder="0"
+                            class="vtx-field"
+                            data-vtx-price-min
+                          >
+                        </div>
+                        <span class="vtx-filter-price__sep" aria-hidden="true">&ndash;</span>
+                        <div class="vtx-field-group">
+                          <label class="vtx-label" for="vtx-filter-max-{{ section.id }}">{{ 'collections.filters.price' | t }} (max)</label>
+                          <input
+                            id="vtx-filter-max-{{ section.id }}"
+                            type="number"
+                            name="{{ filter.max_value.param_name }}"
+                            value="{{ filter.max_value.value | divided_by: 100 }}"
+                            min="0"
+                            max="{{ filter.range_max | divided_by: 100 }}"
+                            placeholder="{{ filter.range_max | divided_by: 100 }}"
+                            class="vtx-field"
+                            data-vtx-price-max
+                          >
+                        </div>
+                      </div>
+                    </div>
+                  {%- endif -%}
+                </div>
+              </details>
+            {%- endfor -%}
+          </form>
+        </vtx-facets>
+      {%- endif -%}
+
+      {%- comment -%} ── Product grid ── {%- endcomment -%}
+      <div
+        class="vtx-collection__grid-wrap"
+        id="vtx-collection-products"
+        aria-live="polite"
+        aria-busy="false"
+      >
+        {%- if collection.products.size > 0 -%}
+          <ul
+            class="vtx-product-grid vtx-product-grid--{{ products_per_row }}"
+            data-vtx-product-grid
+            role="list"
+            aria-label="{{ 'collections.general.sort_by_label' | t }}"
+          >
+            {%- for product in collection.products -%}
+              <li role="listitem" class="vtx-reveal vtx-reveal--delay-{{ forloop.index | modulo: 4 | plus: 1 }}">
+                {%- render 'product-card', product: product, section: section -%}
+              </li>
+            {%- endfor -%}
+          </ul>
+        {%- else -%}
+          <div class="vtx-collection__empty">
+            <p class="vtx-h4">{{ 'collections.general.empty' | t }}</p>
+            <p class="vtx-body">{{ 'collections.general.use_fewer_filters_html' | t: href: collection.url }}</p>
+          </div>
+        {%- endif -%}
+
+        {%- comment -%} ── Pagination ── {%- endcomment -%}
+        {%- if paginate.pages > 1 -%}
+          <nav class="vtx-pagination" role="navigation" aria-label="{{ 'general.pagination.label' | t }}" data-vtx-pagination>
+            {%- if paginate.previous -%}
+              <a href="{{ paginate.previous.url }}" class="vtx-pagination__item" aria-label="{{ 'general.pagination.previous' | t }}">
+                {%- render 'icon', name: 'chevron-left', size: 16 -%}
+              </a>
+            {%- endif -%}
+            {%- for part in paginate.parts -%}
+              {%- if part.is_link -%}
+                <a href="{{ part.url }}" class="vtx-pagination__item" aria-label="{{ 'general.pagination.page' | t: number: part.title }}">{{ part.title }}</a>
+              {%- elsif part.title == paginate.current_page -%}
+                <span class="vtx-pagination__item vtx-pagination__item--current" aria-current="page" aria-label="{{ 'general.pagination.page' | t: number: part.title }}">{{ part.title }}</span>
+              {%- else -%}
+                <span class="vtx-pagination__item vtx-pagination__item--gap">&hellip;</span>
+              {%- endif -%}
+            {%- endfor -%}
+            {%- if paginate.next -%}
+              <a href="{{ paginate.next.url }}" class="vtx-pagination__item" aria-label="{{ 'general.pagination.next' | t }}">
+                {%- render 'icon', name: 'chevron-right', size: 16 -%}
+              </a>
+            {%- endif -%}
+          </nav>
+        {%- endif -%}
+      </div>
+    </div>
+  </div>
+</section>
+
+{%- style -%}
+  .vtx-collection__header {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 1.6rem;
+    flex-wrap: wrap;
+    margin-bottom: 2.4rem;
+  }
+  .vtx-collection__title { margin-bottom: 0.6rem; }
+  .vtx-collection__desc  { color: var(--vtx-text-muted); max-width: 64rem; margin-top: 0.8rem; }
+  .vtx-collection__count { color: var(--vtx-text-muted); white-space: nowrap; }
+
+  /* Toolbar */
+  .vtx-collection__toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.2rem;
+    flex-wrap: wrap;
+    padding: 1.2rem 0;
+    border-top: 1px solid var(--vtx-border-subtle);
+    border-bottom: 1px solid var(--vtx-border-subtle);
+    margin-bottom: 2.4rem;
+  }
+  .vtx-collection__toolbar-left,
+  .vtx-collection__toolbar-right { display: flex; align-items: center; gap: 1rem; flex-wrap: wrap; }
+  .vtx-collection__filter-badge {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 1.8rem; height: 1.8rem; border-radius: 9999px;
+    background: var(--vtx-neon-primary); color: #0A0A0F;
+    font-size: 1rem; font-weight: 700; line-height: 1;
+  }
+  .vtx-collection__sort-select { min-width: 18rem; }
+
+  /* Active filters */
+  .vtx-collection__active-filters {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem;
+  }
+  .vtx-collection__active-filter {
+    display: inline-flex; align-items: center; gap: 0.4rem;
+    padding: 0.4rem 0.8rem;
+    font-size: 1.2rem;
+    color: var(--vtx-text-secondary);
+    background: var(--vtx-bg-elevated);
+    border: 1px solid var(--vtx-border-default);
+    border-radius: 9999px;
+    text-decoration: none;
+    transition: border-color 0.15s;
+  }
+  .vtx-collection__active-filter:hover { border-color: var(--vtx-neon-primary); color: var(--vtx-neon-primary); }
+  .vtx-collection__clear-all {
+    font-size: 1.2rem; color: var(--vtx-text-muted); text-decoration: underline;
+    text-underline-offset: 2px;
+  }
+
+  /* View toggle */
+  .vtx-collection__view-toggle { display: flex; gap: 0.4rem; }
+  .vtx-view-btn {
+    display: flex; align-items: center; justify-content: center;
+    width: 3.4rem; height: 3.4rem;
+    color: var(--vtx-text-muted);
+    border: 1px solid var(--vtx-border-subtle);
+    border-radius: 0.6rem;
+    background: transparent;
+    cursor: pointer;
+    transition: color 0.15s, border-color 0.15s;
+  }
+  .vtx-view-btn--active,
+  .vtx-view-btn:hover { color: var(--vtx-neon-primary); border-color: var(--vtx-border-default); }
+
+  /* Layout */
+  .vtx-collection__body { display: flex; gap: 2.4rem; align-items: flex-start; }
+
+  /* Filter panel */
+  .vtx-filter-panel {
+    width: 24rem;
+    flex-shrink: 0;
+    background: var(--vtx-bg-card);
+    border: 1px solid var(--vtx-border-subtle);
+    border-radius: 1.2rem;
+    padding: 1.6rem;
+    position: sticky;
+    top: calc(var(--vtx-header-height, 7rem) + 2rem);
+    max-height: calc(100vh - 12rem);
+    overflow-y: auto;
+  }
+  @media screen and (max-width: 749px) {
+    .vtx-filter-panel { display: none; }
+    .vtx-filter-panel[data-vtx-open] { display: block; position: fixed; inset: 0; z-index: 300; border-radius: 0; max-height: 100%; }
+  }
+  .vtx-filter-group { border-bottom: 1px solid var(--vtx-border-subtle); padding-bottom: 1.2rem; margin-bottom: 1.2rem; }
+  .vtx-filter-group__trigger {
+    display: flex; align-items: center; justify-content: space-between;
+    font-size: 1.3rem; font-weight: 700; color: var(--vtx-text-secondary);
+    letter-spacing: 0.04em; text-transform: uppercase;
+    padding: 0.6rem 0; cursor: pointer; list-style: none; user-select: none;
+  }
+  .vtx-filter-group__trigger::-webkit-details-marker { display: none; }
+  .vtx-filter-group__count {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 1.8rem; height: 1.8rem; border-radius: 9999px;
+    background: rgba(0,255,136,0.15); color: var(--vtx-neon-primary);
+    font-size: 1rem; font-weight: 700;
+  }
+  .vtx-filter-group__body { padding-top: 0.8rem; }
+  .vtx-filter-list { display: flex; flex-direction: column; gap: 0.6rem; }
+  .vtx-filter-option { display: flex; align-items: center; gap: 0.8rem; cursor: pointer; }
+  .vtx-filter-option__input {
+    width: 1.6rem; height: 1.6rem;
+    border: 1px solid var(--vtx-border-default);
+    border-radius: 0.3rem;
+    background: var(--vtx-bg-elevated);
+    accent-color: var(--vtx-neon-primary);
+    cursor: pointer;
+  }
+  .vtx-filter-option__label { font-size: 1.4rem; color: var(--vtx-text-secondary); }
+  .vtx-filter-option__count { font-size: 1.2rem; color: var(--vtx-text-muted); margin-left: auto; }
+  .vtx-filter-price__inputs { display: flex; align-items: center; gap: 0.8rem; }
+  .vtx-filter-price__sep { color: var(--vtx-text-muted); flex-shrink: 0; }
+
+  /* Product grid */
+  .vtx-collection__grid-wrap { flex: 1; min-width: 0; }
+  .vtx-product-grid {
+    display: grid;
+    gap: var(--vtx-grid-gap-v, 1.6rem) var(--vtx-grid-gap-h, 1.6rem);
+    grid-template-columns: repeat(2, 1fr);
+  }
+  @media screen and (min-width: 750px) {
+    .vtx-product-grid--2 { grid-template-columns: repeat(2, 1fr); }
+    .vtx-product-grid--3 { grid-template-columns: repeat(3, 1fr); }
+    .vtx-product-grid--4 { grid-template-columns: repeat(4, 1fr); }
+  }
+  @media screen and (max-width: 479px) {
+    .vtx-product-grid { grid-template-columns: 1fr; }
+  }
+
+  /* Empty state */
+  .vtx-collection__empty {
+    padding: 6rem 2rem;
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 1.2rem;
+  }
+  .vtx-collection__empty a { color: var(--vtx-neon-secondary); }
+{%- endstyle -%}
+
+<script src="{{ 'facets.js' | asset_url }}" defer="defer"></script>
+<script>
+(function () {
+  var toggle  = document.querySelector('[data-vtx-filter-toggle]');
+  var panel   = document.getElementById('vtx-filter-panel');
+  var viewBtns= document.querySelectorAll('[data-vtx-view]');
+  var grid    = document.querySelector('[data-vtx-product-grid]');
+  var sort    = document.querySelector('[data-vtx-sort-by]');
+
+  /* Filter panel toggle */
+  if (toggle && panel) {
+    toggle.addEventListener('click', function () {
+      var open = panel.hidden;
+      panel.hidden = !open;
+      toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+      if (open) panel.setAttribute('data-vtx-open', '');
+      else panel.removeAttribute('data-vtx-open');
+    });
+  }
+
+  /* View toggle */
+  viewBtns.forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      viewBtns.forEach(function (b) {
+        b.setAttribute('aria-pressed', 'false');
+        b.classList.remove('vtx-view-btn--active');
+      });
+      btn.setAttribute('aria-pressed', 'true');
+      btn.classList.add('vtx-view-btn--active');
+      if (grid) {
+        grid.dataset.view = btn.dataset.vtxView;
+        if (btn.dataset.vtxView === 'list') {
+          grid.style.gridTemplateColumns = '1fr';
+        } else {
+          grid.style.gridTemplateColumns = '';
+        }
+      }
+    });
+  });
+
+  /* Sort: submit the facets form directly */
+  if (sort) {
+    sort.addEventListener('change', function () {
+      var facets = document.querySelector('vtx-facets');
+      if (facets) { facets._handleChange(); }
+    });
+  }
+})();
+</script>
+
+{% schema %}
+{
+  "name": "Collection",
+  "class": "vtx-section-collection",
+  "settings": [
+    {
+      "type": "range",
+      "id": "products_per_row",
+      "min": 2,
+      "max": 4,
+      "step": 1,
+      "default": 3,
+      "label": "Products per row (desktop)"
+    },
+    {
+      "type": "range",
+      "id": "products_per_page",
+      "min": 8,
+      "max": 48,
+      "step": 4,
+      "default": 24,
+      "label": "Products per page"
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_filters",
+      "label": "Enable filtering",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_sorting",
+      "label": "Enable sorting",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_filter_count",
+      "label": "Show product counts in filters",
+      "default": true
+    },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Color scheme",
+      "default": "scheme-1"
+    }
+  ]
+}
+{% endschema %}

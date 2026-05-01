@@ -1,0 +1,40 @@
+{
+  "name": "Footer",
+  "type": "footer",
+  "sections": {
+    "site-footer": {
+      "type": "site-footer",
+      "blocks": {
+        "footer-col-1": {
+          "type": "link_list",
+          "settings": {
+            "heading": "Shop",
+            "menu": "main-menu"
+          }
+        },
+        "footer-col-2": {
+          "type": "link_list",
+          "settings": {
+            "heading": "Help",
+            "menu": "footer"
+          }
+        },
+        "footer-col-3": {
+          "type": "text",
+          "settings": {
+            "heading": "About us",
+            "text": "<p>High-performance gear for those who demand more. Built for the future.</p>"
+          }
+        }
+      },
+      "block_order": ["footer-col-1", "footer-col-2", "footer-col-3"],
+      "settings": {
+        "show_payment_icons": true,
+        "show_powered_by": true,
+        "show_back_to_top": true,
+        "color_scheme": "scheme-1"
+      }
+    }
+  },
+  "order": ["site-footer"]
+}

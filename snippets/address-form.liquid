@@ -1,0 +1,63 @@
+{%- comment -%}
+  address-form.liquid
+  Reusable address field group. Called by main-addresses.liquid.
+  Parameters: form
+{%- endcomment -%}
+
+<div class="vtx-address-form">
+  <div class="vtx-address-form__row vtx-address-form__row--2">
+    <div class="vtx-field-group">
+      <label class="vtx-label" for="vtx-addr-fn-{{ form.id }}">{{ 'customer.addresses.first_name' | t }}</label>
+      <input id="vtx-addr-fn-{{ form.id }}" type="text" name="address[first_name]" value="{{ form.first_name }}" class="vtx-field" autocomplete="given-name">
+    </div>
+    <div class="vtx-field-group">
+      <label class="vtx-label" for="vtx-addr-ln-{{ form.id }}">{{ 'customer.addresses.last_name' | t }}</label>
+      <input id="vtx-addr-ln-{{ form.id }}" type="text" name="address[last_name]" value="{{ form.last_name }}" class="vtx-field" autocomplete="family-name">
+    </div>
+  </div>
+  <div class="vtx-field-group">
+    <label class="vtx-label" for="vtx-addr-co-{{ form.id }}">{{ 'customer.addresses.company' | t }}</label>
+    <input id="vtx-addr-co-{{ form.id }}" type="text" name="address[company]" value="{{ form.company }}" class="vtx-field" autocomplete="organization">
+  </div>
+  <div class="vtx-field-group">
+    <label class="vtx-label" for="vtx-addr-a1-{{ form.id }}">{{ 'customer.addresses.address1' | t }}</label>
+    <input id="vtx-addr-a1-{{ form.id }}" type="text" name="address[address1]" value="{{ form.address1 }}" class="vtx-field" autocomplete="address-line1" required>
+  </div>
+  <div class="vtx-field-group">
+    <label class="vtx-label" for="vtx-addr-a2-{{ form.id }}">{{ 'customer.addresses.address2' | t }}</label>
+    <input id="vtx-addr-a2-{{ form.id }}" type="text" name="address[address2]" value="{{ form.address2 }}" class="vtx-field" autocomplete="address-line2">
+  </div>
+  <div class="vtx-address-form__row vtx-address-form__row--2">
+    <div class="vtx-field-group">
+      <label class="vtx-label" for="vtx-addr-city-{{ form.id }}">{{ 'customer.addresses.city' | t }}</label>
+      <input id="vtx-addr-city-{{ form.id }}" type="text" name="address[city]" value="{{ form.city }}" class="vtx-field" autocomplete="address-level2" required>
+    </div>
+    <div class="vtx-field-group">
+      <label class="vtx-label" for="vtx-addr-zip-{{ form.id }}">{{ 'customer.addresses.zip' | t }}</label>
+      <input id="vtx-addr-zip-{{ form.id }}" type="text" name="address[zip]" value="{{ form.zip }}" class="vtx-field" autocomplete="postal-code">
+    </div>
+  </div>
+  <div class="vtx-field-group">
+    <label class="vtx-label" for="vtx-addr-country-{{ form.id }}">{{ 'customer.addresses.country' | t }}</label>
+    <select id="vtx-addr-country-{{ form.id }}" name="address[country]" class="vtx-field" autocomplete="country-name">
+      {{ all_country_option_tags }}
+    </select>
+  </div>
+  <div class="vtx-field-group">
+    <label class="vtx-label" for="vtx-addr-phone-{{ form.id }}">{{ 'customer.addresses.phone' | t }}</label>
+    <input id="vtx-addr-phone-{{ form.id }}" type="tel" name="address[phone]" value="{{ form.phone }}" class="vtx-field" autocomplete="tel">
+  </div>
+  <label class="vtx-address-form__default">
+    <input type="checkbox" name="address[default]" value="1" {% if form.set_as_default? %}checked{% endif %} class="vtx-address-form__checkbox">
+    {{ 'customer.addresses.set_default' | t }}
+  </label>
+</div>
+
+{%- style -%}
+  .vtx-address-form { display: flex; flex-direction: column; gap: 1.4rem; }
+  .vtx-address-form__row { display: grid; gap: 1.4rem; }
+  .vtx-address-form__row--2 { grid-template-columns: 1fr 1fr; }
+  @media screen and (max-width: 749px) { .vtx-address-form__row--2 { grid-template-columns: 1fr; } }
+  .vtx-address-form__default { display: flex; align-items: center; gap: 0.8rem; font-size: 1.4rem; color: var(--vtx-text-secondary); cursor: pointer; }
+  .vtx-address-form__checkbox { accent-color: var(--vtx-neon-primary); width: 1.6rem; height: 1.6rem; cursor: pointer; }
+{%- endstyle -%}

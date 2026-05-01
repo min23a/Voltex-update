@@ -1,0 +1,245 @@
+{%- comment -%}
+  main-cart.liquid
+  Full cart page with line items table, note, discount display, checkout.
+{%- endcomment -%}
+
+<section class="vtx-cart-page vtx-section" data-section-id="{{ section.id }}">
+  <div class="vtx-container">
+    <h1 class="vtx-h2 vtx-cart-page__title vtx-reveal">{{ 'cart.general.title' | t }}</h1>
+
+    {%- if cart.item_count > 0 -%}
+      <form action="{{ routes.cart_url }}" method="post" id="vtx-cart-page-form" class="vtx-cart-page__form">
+
+        <div class="vtx-cart-page__layout">
+
+          {%- comment -%} ── Items table ── {%- endcomment -%}
+          <div class="vtx-cart-page__items">
+            <div class="vtx-cart-page__items-header" aria-hidden="true">
+              <span>Product</span>
+              <span>Price</span>
+              <span>Quantity</span>
+              <span>Total</span>
+            </div>
+
+            {%- for item in cart.items -%}
+              <div class="vtx-cart-page__item vtx-reveal" data-key="{{ item.key }}">
+                <div class="vtx-cart-page__item-product">
+                  {%- if item.image != blank -%}
+                    <a href="{{ item.url }}" class="vtx-cart-page__item-img-link">
+                      <img
+                        src="{{ item.image | image_url: width: 160 }}"
+                        alt="{{ item.image.alt | default: item.title | escape }}"
+                        width="80" height="80" loading="lazy"
+                        class="vtx-cart-page__item-img"
+                      >
+                    </a>
+                  {%- endif -%}
+                  <div class="vtx-cart-page__item-info">
+                    <a href="{{ item.url }}" class="vtx-cart-page__item-title">{{ item.product.title | escape }}</a>
+                    {%- unless item.product.has_only_default_variant -%}
+                      <p class="vtx-cart-page__item-variant">{{ item.variant.title | escape }}</p>
+                    {%- endunless -%}
+                    {%- if item.selling_plan_allocation -%}
+                      <p class="vtx-cart-page__item-variant">{{ item.selling_plan_allocation.selling_plan.name | escape }}</p>
+                    {%- endif -%}
+                    {%- if settings.show_vendor and item.vendor != blank -%}
+                      <p class="vtx-cart-page__item-vendor">{{ item.vendor | escape }}</p>
+                    {%- endif -%}
+                    {%- for discount in item.line_level_discount_allocations -%}
+                      <p class="vtx-cart-page__discount">{{ discount.discount_application.title | escape }} (-{{ discount.amount | money }})</p>
+                    {%- endfor -%}
+                    <button type="button" class="vtx-cart-page__remove" data-vtx-page-remove="{{ item.key }}" aria-label="{{ 'cart.items.remove' | t: title: item.title | escape }}">
+                      {{ 'cart.general.remove' | t }}
+                    </button>
+                  </div>
+                </div>
+
+                <div class="vtx-cart-page__item-price">
+                  {%- if item.original_price != item.final_price -%}
+                    <s class="vtx-cart-page__price-compare">{{ item.original_price | money }}</s>
+                    <span class="vtx-cart-page__price-sale">{{ item.final_price | money }}</span>
+                  {%- else -%}
+                    <span class="vtx-cart-page__price">{{ item.original_price | money }}</span>
+                  {%- endif -%}
+                </div>
+
+                <div class="vtx-cart-page__item-qty">
+                  <vtx-quantity-input>
+                    <div class="vtx-quantity">
+                      <button class="vtx-quantity__btn" type="button" data-vtx-qty-dec aria-label="{{ 'products.product.quantity.decrease' | t: product: item.title | escape }}">
+                        {%- render 'icon', name: 'minus', size: 14 -%}
+                      </button>
+                      <input
+                        class="vtx-quantity__input"
+                        type="number"
+                        name="updates[]"
+                        value="{{ item.quantity }}"
+                        min="0"
+                        data-vtx-qty-input
+                        aria-label="{{ 'products.product.quantity.input_label' | t: product: item.title | escape }}"
+                      >
+                      <button class="vtx-quantity__btn" type="button" data-vtx-qty-inc aria-label="{{ 'products.product.quantity.increase' | t: product: item.title | escape }}">
+                        {%- render 'icon', name: 'plus', size: 14 -%}
+                      </button>
+                    </div>
+                  </vtx-quantity-input>
+                </div>
+
+                <div class="vtx-cart-page__item-total">
+                  {{ item.final_line_price | money }}
+                </div>
+              </div>
+            {%- endfor -%}
+          </div>
+
+          {%- comment -%} ── Summary ── {%- endcomment -%}
+          <aside class="vtx-cart-page__summary">
+
+            {%- if settings.show_cart_note -%}
+              <div class="vtx-cart-page__note vtx-field-group">
+                <label class="vtx-label" for="vtx-cart-note">{{ 'cart.general.note' | t }}</label>
+                <textarea
+                  id="vtx-cart-note"
+                  name="note"
+                  class="vtx-field"
+                  rows="4"
+                  placeholder="{{ 'cart.general.note_placeholder' | t }}"
+                >{{ cart.note }}</textarea>
+              </div>
+            {%- endif -%}
+
+            {%- for discount in cart.cart_level_discount_applications -%}
+              <div class="vtx-cart-page__discount-row">
+                <span>{%- render 'icon', name: 'tag', size: 14 -%}{{ discount.title | escape }}</span>
+                <span>-{{ discount.total_allocated_amount | money }}</span>
+              </div>
+            {%- endfor -%}
+
+            <div class="vtx-cart-page__subtotal-row">
+              <span class="vtx-cart-page__subtotal-label">{{ 'cart.general.subtotal' | t }}</span>
+              <span class="vtx-cart-page__subtotal-price">{{ cart.total_price | money }}</span>
+            </div>
+            <p class="vtx-cart-page__tax-note vtx-body-xs">
+              {%- if cart.taxes_included -%}{{ 'cart.general.taxes_included_shipping_at_checkout' | t }}
+              {%- else -%}{{ 'cart.general.taxes_and_shipping_policy_at_checkout_html' | t: link: routes.cart_url }}{%- endif -%}
+            </p>
+            <button type="submit" name="checkout" class="vtx-btn vtx-btn--primary vtx-cart-page__checkout">
+              {%- render 'icon', name: 'lock', size: 16 -%}
+              {{ 'cart.general.checkout' | t }}
+            </button>
+            <a href="{{ routes.all_products_collection_url }}" class="vtx-cart-page__continue">
+              {{ 'general.continue_shopping' | t }}
+            </a>
+          </aside>
+        </div>
+
+      </form>
+
+    {%- else -%}
+      <div class="vtx-cart-page__empty vtx-reveal">
+        <div style="color:var(--vtx-text-muted);opacity:0.4;">{%- render 'icon', name: 'cart', size: 56 -%}</div>
+        <h2 class="vtx-h3">{{ 'cart.general.empty' | t }}</h2>
+        <a href="{{ routes.all_products_collection_url }}" class="vtx-btn vtx-btn--primary">
+          {{ 'general.continue_shopping' | t }}
+        </a>
+      </div>
+    {%- endif -%}
+
+  </div>
+</section>
+
+{%- style -%}
+  .vtx-cart-page__title { margin-bottom: 3.2rem; }
+  .vtx-cart-page__layout { display: grid; gap: 3.2rem; grid-template-columns: 1fr; }
+  @media screen and (min-width: 990px) { .vtx-cart-page__layout { grid-template-columns: 1fr 36rem; align-items: start; } }
+
+  .vtx-cart-page__items-header {
+    display: none;
+  }
+  @media screen and (min-width: 750px) {
+    .vtx-cart-page__items-header {
+      display: grid; grid-template-columns: 1fr 12rem 14rem 10rem;
+      gap: 1.6rem; padding-bottom: 1.2rem;
+      border-bottom: 1px solid var(--vtx-border-subtle);
+      font-size: 1.2rem; font-weight: 700; letter-spacing: 0.1em;
+      text-transform: uppercase; color: var(--vtx-text-muted);
+    }
+  }
+
+  .vtx-cart-page__item {
+    display: grid; grid-template-columns: 1fr;
+    gap: 1.2rem; padding-block: 2rem;
+    border-bottom: 1px solid var(--vtx-border-subtle);
+  }
+  @media screen and (min-width: 750px) {
+    .vtx-cart-page__item { grid-template-columns: 1fr 12rem 14rem 10rem; align-items: center; }
+  }
+
+  .vtx-cart-page__item-product { display: flex; gap: 1.4rem; align-items: flex-start; }
+  .vtx-cart-page__item-img { width: 8rem; height: 8rem; object-fit: cover; border-radius: 0.8rem; border: 1px solid var(--vtx-border-subtle); flex-shrink: 0; }
+  .vtx-cart-page__item-title { font-size: 1.5rem; font-weight: 600; color: var(--vtx-text-primary); text-decoration: none; }
+  .vtx-cart-page__item-title:hover { color: var(--vtx-neon-primary); }
+  .vtx-cart-page__item-variant { font-size: 1.3rem; color: var(--vtx-text-muted); }
+  .vtx-cart-page__item-vendor  { font-size: 1.2rem; color: var(--vtx-text-muted); }
+  .vtx-cart-page__discount      { font-size: 1.2rem; color: var(--vtx-neon-primary); }
+  .vtx-cart-page__remove { font-size: 1.2rem; color: var(--vtx-text-muted); text-decoration: underline; background: none; border: none; cursor: pointer; padding: 0; margin-top: 0.4rem; }
+  .vtx-cart-page__remove:hover { color: #FF2D78; }
+  .vtx-cart-page__price, .vtx-cart-page__item-total { font-size: 1.5rem; font-weight: 600; color: var(--vtx-text-primary); }
+  .vtx-cart-page__price-sale    { color: #FF2D78; font-weight: 700; }
+  .vtx-cart-page__price-compare { font-size: 1.3rem; color: var(--vtx-text-muted); text-decoration: line-through; }
+
+  .vtx-cart-page__summary {
+    background: var(--vtx-bg-card);
+    border: 1px solid var(--vtx-border-subtle);
+    border-radius: 1.2rem;
+    padding: 2.4rem;
+    display: flex; flex-direction: column; gap: 1.6rem;
+    position: sticky; top: calc(var(--vtx-header-height, 7rem) + 2rem);
+  }
+  .vtx-cart-page__discount-row {
+    display: flex; justify-content: space-between; align-items: center;
+    font-size: 1.4rem; color: var(--vtx-neon-primary);
+  }
+  .vtx-cart-page__subtotal-row { display: flex; justify-content: space-between; align-items: baseline; border-top: 1px solid var(--vtx-border-subtle); padding-top: 1.2rem; }
+  .vtx-cart-page__subtotal-label { font-size: 1.5rem; color: var(--vtx-text-secondary); }
+  .vtx-cart-page__subtotal-price { font-size: 2.4rem; font-weight: 800; color: var(--vtx-text-primary); }
+  .vtx-cart-page__tax-note { color: var(--vtx-text-muted); }
+  .vtx-cart-page__checkout { width: 100%; justify-content: center; gap: 0.6rem; padding: 1.4rem; }
+  .vtx-cart-page__continue { text-align: center; font-size: 1.3rem; color: var(--vtx-text-muted); text-decoration: underline; }
+  .vtx-cart-page__continue:hover { color: var(--vtx-text-primary); }
+
+  .vtx-cart-page__empty {
+    display: flex; flex-direction: column; align-items: center;
+    gap: 2rem; padding: 8rem 2rem; text-align: center;
+  }
+{%- endstyle -%}
+
+<script src="{{ 'quantity-input.js' | asset_url }}" defer="defer"></script>
+<script>
+(function () {
+  var form = document.getElementById('vtx-cart-page-form');
+  if (!form) return;
+  form.querySelectorAll('[data-vtx-page-remove]').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      if (!window.VtxCart) return;
+      window.VtxCart.remove(btn.dataset.vtxPageRemove).then(function () {
+        window.location.reload();
+      });
+    });
+  });
+})();
+</script>
+
+{% schema %}
+{
+  "name": "Cart",
+  "settings": [
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Color scheme",
+      "default": "scheme-1"
+    }
+  ]
+}
+{% endschema %}

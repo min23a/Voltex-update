@@ -1,0 +1,222 @@
+{%- comment -%}
+  featured-collection.liquid
+  Shows products from a selected collection.
+  Options: grid columns, max products, show view-all, card options.
+{%- endcomment -%}
+
+{%- liquid
+  assign collection     = collections[section.settings.collection]
+  assign products_limit = section.settings.products_to_show | default: 8
+  assign cols_desktop   = section.settings.columns_desktop  | default: 4
+  assign cols_mobile    = section.settings.columns_mobile   | default: 2
+  assign show_view_all  = section.settings.show_view_all
+  assign heading        = section.settings.heading | default: collection.title
+-%}
+
+{%- if collection != blank -%}
+<section
+  class="vtx-featured-collection vtx-section color-{{ section.settings.color_scheme }}"
+  data-section-id="{{ section.id }}"
+  aria-label="{{ heading | escape }}"
+>
+  <div class="vtx-container">
+
+    {%- comment -%} ── Header ── {%- endcomment -%}
+    <div class="vtx-featured-collection__header vtx-reveal">
+      <div>
+        {%- if section.settings.eyebrow != blank -%}
+          <p class="vtx-eyebrow">{{ section.settings.eyebrow | escape }}</p>
+        {%- endif -%}
+        {%- if heading != blank -%}
+          <h2 class="vtx-h2">{{ heading | escape }}</h2>
+        {%- endif -%}
+        {%- if section.settings.description != blank -%}
+          <p class="vtx-body" style="margin-top:0.8rem;">{{ section.settings.description | escape }}</p>
+        {%- endif -%}
+      </div>
+      {%- if show_view_all and collection.all_products_count > products_limit -%}
+        <a href="{{ collection.url }}" class="vtx-btn vtx-btn--outline">
+          {{ 'sections.featured_collection.view_all' | t }}
+          {%- render 'icon', name: 'arrow-right', size: 16 -%}
+        </a>
+      {%- endif -%}
+    </div>
+
+    {%- comment -%} ── Product grid ── {%- endcomment -%}
+    <ul
+      class="vtx-product-grid vtx-product-grid--{{ cols_desktop }}"
+      style="--cols-mobile:{{ cols_mobile }};"
+      role="list"
+      aria-label="{{ heading | escape }}"
+    >
+      {%- for product in collection.products limit: products_limit -%}
+        <li role="listitem" class="vtx-reveal vtx-reveal--delay-{{ forloop.index | modulo: 4 | plus: 1 }}">
+          {%- render 'product-card',
+            product:    product,
+            section:    section,
+            lazy_load:  forloop.index > 4
+          -%}
+        </li>
+      {%- else -%}
+        <li class="vtx-featured-collection__empty">
+          <p class="vtx-body">{{ 'sections.featured_collection.empty' | t }}</p>
+        </li>
+      {%- endfor -%}
+    </ul>
+
+    {%- comment -%} ── Mobile view-all ── {%- endcomment -%}
+    {%- if show_view_all and collection.all_products_count > products_limit -%}
+      <div class="vtx-featured-collection__view-all-mobile">
+        <a href="{{ collection.url }}" class="vtx-btn vtx-btn--outline">
+          {{ 'sections.featured_collection.view_all' | t }}
+          {%- render 'icon', name: 'arrow-right', size: 16 -%}
+        </a>
+      </div>
+    {%- endif -%}
+
+  </div>
+</section>
+
+{%- style -%}
+  .vtx-featured-collection__header {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 1.6rem;
+    margin-bottom: 3.2rem;
+    flex-wrap: wrap;
+  }
+  .vtx-featured-collection__empty { padding: 4rem 0; color: var(--vtx-text-muted); }
+  .vtx-featured-collection__view-all-mobile {
+    display: flex;
+    justify-content: center;
+    margin-top: 3.2rem;
+  }
+  @media screen and (min-width: 750px) {
+    .vtx-featured-collection__view-all-mobile { display: none; }
+  }
+  @media screen and (min-width: 750px) {
+    .vtx-featured-collection__header .vtx-btn { display: inline-flex; }
+  }
+  @media screen and (max-width: 749px) {
+    .vtx-featured-collection__header .vtx-btn { display: none; }
+    .vtx-product-grid {
+      grid-template-columns: repeat(var(--cols-mobile, 2), 1fr) !important;
+    }
+  }
+{%- endstyle -%}
+
+{%- else -%}
+  {%- comment -%} Onboarding placeholder ── {%- endcomment -%}
+  <section class="vtx-featured-collection vtx-section" data-section-id="{{ section.id }}">
+    <div class="vtx-container">
+      <h2 class="vtx-h2" style="margin-bottom:2.4rem;">{{ 'sections.featured_collection.view_all' | t }}</h2>
+      <ul class="vtx-product-grid vtx-product-grid--4" role="list">
+        {%- for i in (1..4) -%}
+          <li role="listitem">
+            <div class="vtx-pcard vtx-pcard--placeholder">
+              <div class="vtx-pcard__media" style="background:var(--vtx-bg-elevated);aspect-ratio:1;"></div>
+              <div class="vtx-pcard__info">
+                <div style="height:1.6rem;background:var(--vtx-bg-elevated);border-radius:0.4rem;width:70%;margin-bottom:0.8rem;"></div>
+                <div style="height:1.4rem;background:var(--vtx-bg-elevated);border-radius:0.4rem;width:40%;"></div>
+              </div>
+            </div>
+          </li>
+        {%- endfor -%}
+      </ul>
+    </div>
+  </section>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "Featured collection",
+  "class": "vtx-section-featured-collection",
+  "settings": [
+    {
+      "type": "text",
+      "id": "eyebrow",
+      "label": "Eyebrow text"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Featured products"
+    },
+    {
+      "type": "text",
+      "id": "description",
+      "label": "Description"
+    },
+    {
+      "type": "collection",
+      "id": "collection",
+      "label": "Collection"
+    },
+    {
+      "type": "range",
+      "id": "products_to_show",
+      "min": 2,
+      "max": 16,
+      "step": 2,
+      "default": 8,
+      "label": "Products to show"
+    },
+    {
+      "type": "range",
+      "id": "columns_desktop",
+      "min": 2,
+      "max": 5,
+      "step": 1,
+      "default": 4,
+      "label": "Columns (desktop)"
+    },
+    {
+      "type": "select",
+      "id": "columns_mobile",
+      "label": "Columns (mobile)",
+      "options": [
+        { "value": "1", "label": "1 column" },
+        { "value": "2", "label": "2 columns" }
+      ],
+      "default": "2"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_view_all",
+      "label": "Show view all button",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_quick_add",
+      "label": "Show quick add button",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_second_image",
+      "label": "Show second image on hover",
+      "default": true
+    },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Color scheme",
+      "default": "scheme-1"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Featured collection",
+      "settings": {
+        "heading": "Featured products",
+        "products_to_show": 8,
+        "columns_desktop": 4,
+        "show_view_all": true
+      }
+    }
+  ]
+}
+{% endschema %}

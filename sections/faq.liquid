@@ -1,0 +1,178 @@
+{%- comment -%}
+  faq.liquid
+  FAQ accordion. Uses native <details>/<summary> for accessibility.
+  Supports heading, description, and block-based Q&A pairs.
+{%- endcomment -%}
+
+<section
+  class="vtx-faq vtx-section color-{{ section.settings.color_scheme }}"
+  data-section-id="{{ section.id }}"
+  aria-label="{{ section.settings.heading | default: 'FAQ' | escape }}"
+>
+  <div class="vtx-container vtx-container--narrow">
+
+    <div class="vtx-faq__header vtx-reveal">
+      {%- if section.settings.eyebrow != blank -%}
+        <p class="vtx-eyebrow">{{ section.settings.eyebrow | escape }}</p>
+      {%- endif -%}
+      {%- if section.settings.heading != blank -%}
+        <h2 class="vtx-h2">{{ section.settings.heading | escape }}</h2>
+      {%- endif -%}
+      {%- if section.settings.description != blank -%}
+        <p class="vtx-body" style="margin-top:0.8rem;color:var(--vtx-text-muted);">{{ section.settings.description | escape }}</p>
+      {%- endif -%}
+    </div>
+
+    {%- if section.blocks.size > 0 -%}
+      <div class="vtx-faq__list" role="list">
+        {%- for block in section.blocks -%}
+          {%- if block.type == 'question' -%}
+            <div class="vtx-faq__item vtx-reveal vtx-reveal--delay-{{ forloop.index | modulo: 4 | plus: 1 }}" role="listitem" {{ block.shopify_attributes }}>
+              <details class="vtx-faq__details">
+                <summary class="vtx-faq__question">
+                  <span class="vtx-faq__q-text">{{ block.settings.question | escape }}</span>
+                  <span class="vtx-faq__q-icon" aria-hidden="true">
+                    {%- render 'icon', name: 'plus', size: 18, class: 'vtx-faq__icon-plus' -%}
+                    {%- render 'icon', name: 'minus', size: 18, class: 'vtx-faq__icon-minus' -%}
+                  </span>
+                </summary>
+                <div class="vtx-faq__answer rte">
+                  {{ block.settings.answer }}
+                </div>
+              </details>
+            </div>
+          {%- endif -%}
+        {%- endfor -%}
+      </div>
+    {%- endif -%}
+
+  </div>
+</section>
+
+{%- style -%}
+  .vtx-faq__header { text-align: center; margin-bottom: 4rem; }
+  .vtx-faq__list   { display: flex; flex-direction: column; }
+
+  .vtx-faq__item {
+    border-bottom: 1px solid var(--vtx-border-subtle);
+  }
+  .vtx-faq__item:first-child { border-top: 1px solid var(--vtx-border-subtle); }
+
+  .vtx-faq__details { width: 100%; }
+
+  .vtx-faq__question {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.6rem;
+    padding: 1.8rem 0;
+    cursor: pointer;
+    list-style: none;
+    user-select: none;
+    color: var(--vtx-text-primary);
+    transition: color 0.15s;
+  }
+  .vtx-faq__question::-webkit-details-marker { display: none; }
+  .vtx-faq__question:hover { color: var(--vtx-neon-primary); }
+
+  .vtx-faq__q-text {
+    font-size: clamp(1.5rem, 2vw, 1.7rem);
+    font-weight: 600;
+    flex: 1;
+    line-height: 1.4;
+  }
+  .vtx-faq__q-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 3.2rem;
+    height: 3.2rem;
+    flex-shrink: 0;
+    background: var(--vtx-bg-elevated);
+    border: 1px solid var(--vtx-border-subtle);
+    border-radius: 0.6rem;
+    color: var(--vtx-neon-primary);
+    transition: background 0.15s, border-color 0.15s;
+  }
+  .vtx-faq__details[open] .vtx-faq__q-icon {
+    background: rgba(0,255,136,0.1);
+    border-color: var(--vtx-border-default);
+  }
+
+  /* Show/hide plus/minus icons */
+  .vtx-faq__icon-minus { display: none; }
+  .vtx-faq__details[open] .vtx-faq__icon-plus  { display: none; }
+  .vtx-faq__details[open] .vtx-faq__icon-minus { display: block; }
+
+  .vtx-faq__answer {
+    padding-bottom: 1.8rem;
+    color: var(--vtx-text-secondary);
+    font-size: 1.5rem;
+    line-height: 1.7;
+    max-width: 64rem;
+  }
+  .vtx-faq__answer p  { margin-bottom: 0.8em; }
+  .vtx-faq__answer a  { color: var(--vtx-neon-secondary); }
+{%- endstyle -%}
+
+{% schema %}
+{
+  "name": "FAQ",
+  "class": "vtx-section-faq",
+  "settings": [
+    {
+      "type": "text",
+      "id": "eyebrow",
+      "label": "Eyebrow text"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Frequently asked questions"
+    },
+    {
+      "type": "text",
+      "id": "description",
+      "label": "Description"
+    },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Color scheme",
+      "default": "scheme-2"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "question",
+      "name": "Question",
+      "settings": [
+        {
+          "type": "text",
+          "id": "question",
+          "label": "Question",
+          "default": "What is your return policy?"
+        },
+        {
+          "type": "richtext",
+          "id": "answer",
+          "label": "Answer",
+          "default": "<p>We offer a 30-day return policy on all orders. Items must be unused and in their original packaging.</p>"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "FAQ",
+      "settings": { "heading": "Frequently asked questions" },
+      "blocks": [
+        { "type": "question", "settings": { "question": "What is your return policy?", "answer": "<p>We offer a 30-day return policy on all orders. Items must be unused and in their original packaging.</p>" } },
+        { "type": "question", "settings": { "question": "How long does shipping take?", "answer": "<p>Standard shipping takes 3–5 business days. Expedited options are available at checkout.</p>" } },
+        { "type": "question", "settings": { "question": "Do you ship internationally?", "answer": "<p>Yes, we ship to over 50 countries worldwide. Shipping rates and times vary by destination.</p>" } }
+      ]
+    }
+  ]
+}
+{% endschema %}

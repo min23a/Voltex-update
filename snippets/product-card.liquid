@@ -1,0 +1,210 @@
+{%- comment -%}
+  product-card.liquid
+  Parameters: product, section, show_vendor, show_rating, lazy_load
+  Fully accessible, no Dawn classes.
+{%- endcomment -%}
+
+{%- liquid
+  assign card_product    = product
+  assign lazy            = lazy_load | default: true
+  assign show_vendor     = show_vendor | default: settings.show_vendor
+  assign text_align      = settings.card_text_alignment | default: 'left'
+  assign corner_radius   = settings.card_corner_radius   | default: 12
+  assign current_variant = card_product.selected_or_first_available_variant
+  assign card_image      = card_product.featured_media
+  assign on_sale         = false
+  if current_variant.compare_at_price > current_variant.price
+    assign on_sale = true
+  endif
+-%}
+
+<article
+  class="vtx-pcard"
+  aria-label="{{ card_product.title | escape }}"
+  style="--card-radius:{{ corner_radius }}px;"
+>
+  {%- comment -%} ── Image ── {%- endcomment -%}
+  <div class="vtx-pcard__media">
+    <a href="{{ card_product.url }}" class="vtx-pcard__media-link" tabindex="-1" aria-hidden="true">
+      {%- if card_image != blank -%}
+        <img
+          class="vtx-pcard__img vtx-pcard__img--primary"
+          src="{{ card_image | image_url: width: 540 }}"
+          srcset="
+            {{ card_image | image_url: width: 360 }} 360w,
+            {{ card_image | image_url: width: 540 }} 540w,
+            {{ card_image | image_url: width: 720 }} 720w
+          "
+          sizes="(min-width: 990px) 33vw, (min-width: 750px) 50vw, 100vw"
+          alt="{{ card_image.alt | default: card_product.title | escape }}"
+          width="{{ card_image.width }}"
+          height="{{ card_image.height }}"
+          loading="{{ lazy | map: 'lazy', 'eager' | first }}"
+        >
+        {%- if card_product.media.size > 1 and section.settings.show_second_image -%}
+          <img
+            class="vtx-pcard__img vtx-pcard__img--secondary"
+            src="{{ card_product.media[1] | image_url: width: 540 }}"
+            alt="{{ card_product.media[1].alt | default: card_product.title | escape }}"
+            width="{{ card_product.media[1].width }}"
+            height="{{ card_product.media[1].height }}"
+            loading="lazy"
+          >
+        {%- endif -%}
+      {%- else -%}
+        <div class="vtx-pcard__img-placeholder" aria-hidden="true">
+          {%- render 'icon', name: 'eye', size: 36 -%}
+        </div>
+      {%- endif -%}
+    </a>
+
+    {%- comment -%} Badges ── {%- endcomment -%}
+    <div class="vtx-pcard__badges" style="inset-inline-start:1rem;inset-block-start:1rem;">
+      {%- if on_sale -%}
+        <span class="vtx-badge vtx-badge--sale">{{ 'products.product.on_sale' | t }}</span>
+      {%- endif -%}
+      {%- unless current_variant.available -%}
+        <span class="vtx-badge vtx-badge--sold-out">{{ 'products.product.sold_out' | t }}</span>
+      {%- endunless -%}
+    </div>
+  </div>
+
+  {%- comment -%} ── Info ── {%- endcomment -%}
+  <div class="vtx-pcard__info vtx-pcard__info--{{ text_align }}">
+    {%- if show_vendor and card_product.vendor != blank -%}
+      <p class="vtx-pcard__vendor vtx-body-xs">{{ card_product.vendor | escape }}</p>
+    {%- endif -%}
+
+    <h3 class="vtx-pcard__title">
+      <a href="{{ card_product.url }}" class="vtx-pcard__title-link">
+        {{ card_product.title | escape }}
+      </a>
+    </h3>
+
+    <div class="vtx-pcard__price-row">
+      <div class="vtx-price{% if on_sale %} vtx-price--on-sale{% endif %}">
+        {%- if on_sale -%}
+          <span class="vtx-price__current">{{ current_variant.price | money }}</span>
+          <span class="vtx-price__compare">{{ current_variant.compare_at_price | money }}</span>
+        {%- elsif card_product.price_varies -%}
+          <span class="vtx-price__current">{{ 'products.general.from' | t }} {{ card_product.price_min | money }}</span>
+        {%- else -%}
+          <span class="vtx-price__current">{{ current_variant.price | money }}</span>
+        {%- endif -%}
+      </div>
+    </div>
+
+    {%- comment -%} Quick add ── {%- endcomment -%}
+    {%- if section.settings.show_quick_add -%}
+      <div class="vtx-pcard__quick-add">
+        {%- if card_product.variants.size == 1 and current_variant.available -%}
+          <button
+            type="button"
+            class="vtx-btn vtx-btn--primary vtx-btn--sm vtx-pcard__quick-btn"
+            data-vtx-quick-add="{{ current_variant.id }}"
+            aria-label="{{ 'products.product.add_to_cart' | t }}: {{ card_product.title | escape }}"
+          >
+            {%- render 'icon', name: 'plus', size: 14 -%}
+            {{ 'products.product.add_to_cart' | t }}
+          </button>
+        {%- elsif current_variant.available -%}
+          <a
+            href="{{ card_product.url }}"
+            class="vtx-btn vtx-btn--outline vtx-btn--sm"
+            aria-label="{{ 'products.product.choose_options' | t }}: {{ card_product.title | escape }}"
+          >
+            {{ 'products.product.choose_options' | t }}
+          </a>
+        {%- else -%}
+          <span class="vtx-pcard__sold-out vtx-body-xs">{{ 'products.product.sold_out' | t }}</span>
+        {%- endif -%}
+      </div>
+    {%- endif -%}
+  </div>
+</article>
+
+{%- style -%}
+  .vtx-pcard {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    background: var(--vtx-bg-card);
+    border: 1px solid var(--vtx-border-subtle);
+    border-radius: var(--card-radius, 1.2rem);
+    overflow: hidden;
+    transition:
+      border-color 0.2s ease,
+      box-shadow   0.2s ease,
+      transform    0.22s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+  .vtx-pcard:hover {
+    border-color: var(--vtx-border-default);
+    box-shadow: 0 4px 24px rgba(0,0,0,0.4), 0 0 0 1px rgba(0,255,136,0.1);
+    transform: translateY(-3px);
+  }
+
+  /* Media */
+  .vtx-pcard__media {
+    position: relative;
+    overflow: hidden;
+    aspect-ratio: 1;
+    background: var(--vtx-bg-elevated);
+  }
+  .vtx-pcard__media-link { display: block; width: 100%; height: 100%; }
+  .vtx-pcard__img {
+    width: 100%; height: 100%; object-fit: cover;
+    display: block;
+    transition: transform 0.4s ease;
+  }
+  .vtx-pcard__img--secondary {
+    position: absolute; inset: 0;
+    opacity: 0;
+    transition: opacity 0.3s ease, transform 0.4s ease;
+  }
+  .vtx-pcard:hover .vtx-pcard__img--primary  { transform: scale(1.04); }
+  .vtx-pcard:hover .vtx-pcard__img--secondary { opacity: 1; transform: scale(1.04); }
+  .vtx-pcard__img-placeholder {
+    width: 100%; height: 100%;
+    display: flex; align-items: center; justify-content: center;
+    color: var(--vtx-text-muted); background: var(--vtx-bg-elevated);
+  }
+  .vtx-pcard__badges {
+    position: absolute;
+    display: flex; flex-direction: column; gap: 0.4rem;
+    z-index: 2;
+  }
+
+  /* Info */
+  .vtx-pcard__info { padding: 1.4rem; display: flex; flex-direction: column; gap: 0.6rem; flex: 1; }
+  .vtx-pcard__info--center { text-align: center; align-items: center; }
+  .vtx-pcard__info--right  { text-align: right;  align-items: flex-end; }
+  .vtx-pcard__vendor { color: var(--vtx-text-muted); }
+  .vtx-pcard__title { font-size: 1.5rem; font-weight: 600; line-height: 1.3; margin: 0; }
+  .vtx-pcard__title-link { color: var(--vtx-text-primary); text-decoration: none; transition: color 0.15s; }
+  .vtx-pcard__title-link:hover { color: var(--vtx-neon-primary); }
+  .vtx-pcard__price-row { display: flex; align-items: center; gap: 0.6rem; flex-wrap: wrap; }
+  .vtx-pcard__sold-out { color: var(--vtx-text-muted); }
+
+  /* Quick add */
+  .vtx-pcard__quick-add { margin-top: auto; padding-top: 0.8rem; }
+  .vtx-pcard__quick-btn { width: 100%; }
+{%- endstyle -%}
+
+<script>
+  document.addEventListener('click', function (e) {
+    var btn = e.target.closest('[data-vtx-quick-add]');
+    if (!btn || !window.VtxCart) return;
+    var variantId = parseInt(btn.dataset.vtxQuickAdd, 10);
+    if (!variantId) return;
+    btn.disabled = true;
+    var origText = btn.textContent.trim();
+    window.VtxCart.add({ id: variantId, quantity: 1 }).then(function () {
+      btn.disabled = false;
+      if (window.VtxBus && window.VtxEvents) {
+        window.VtxBus.publish(window.VtxEvents.CART_OPENED);
+      }
+    }).catch(function () {
+      btn.disabled = false;
+    });
+  });
+</script>

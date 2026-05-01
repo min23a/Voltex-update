@@ -1,0 +1,174 @@
+{%- comment -%}
+  blog-posts.liquid
+  Shows recent posts from a selected blog. Designed for homepage use.
+{%- endcomment -%}
+
+{%- liquid
+  assign featured_blog = blogs[section.settings.blog]
+  assign post_limit    = section.settings.post_count | default: 3
+-%}
+
+{%- if featured_blog != blank -%}
+<section
+  class="vtx-blog-posts vtx-section color-{{ section.settings.color_scheme }}"
+  data-section-id="{{ section.id }}"
+>
+  <div class="vtx-container">
+
+    <div class="vtx-blog-posts__header vtx-reveal">
+      {%- if section.settings.eyebrow != blank -%}
+        <p class="vtx-eyebrow">{{ section.settings.eyebrow | escape }}</p>
+      {%- endif -%}
+      {%- if section.settings.heading != blank -%}
+        <h2 class="vtx-h2">{{ section.settings.heading | escape }}</h2>
+      {%- endif -%}
+      {%- if section.settings.show_view_all -%}
+        <a href="{{ featured_blog.url }}" class="vtx-btn vtx-btn--outline">
+          {{ 'blogs.article.read_more' | t }}
+          {%- render 'icon', name: 'arrow-right', size: 16 -%}
+        </a>
+      {%- endif -%}
+    </div>
+
+    <ul class="vtx-blog-posts__grid vtx-blog-posts__grid--{{ section.settings.columns }}" role="list">
+      {%- for article in featured_blog.articles limit: post_limit -%}
+        <li role="listitem" class="vtx-reveal vtx-reveal--delay-{{ forloop.index | modulo: 3 | plus: 1 }}">
+          <article class="vtx-blog-card">
+            {%- if article.image -%}
+              <div class="vtx-blog-card__media">
+                <a href="{{ article.url }}" tabindex="-1" aria-hidden="true" class="vtx-blog-card__media-link">
+                  <img
+                    src="{{ article.image | image_url: width: 720 }}"
+                    srcset="{{ article.image | image_url: width: 360 }} 360w, {{ article.image | image_url: width: 720 }} 720w"
+                    sizes="(min-width: 990px) 33vw, (min-width: 750px) 50vw, 100vw"
+                    alt="{{ article.image.alt | default: article.title | escape }}"
+                    width="{{ article.image.width }}"
+                    height="{{ article.image.height }}"
+                    loading="lazy"
+                    class="vtx-blog-card__img"
+                  >
+                </a>
+              </div>
+            {%- endif -%}
+            <div class="vtx-blog-card__body">
+              <h3 class="vtx-blog-card__title">
+                <a href="{{ article.url }}" class="vtx-blog-card__title-link">{{ article.title | escape }}</a>
+              </h3>
+              {%- if article.excerpt != blank and section.settings.show_excerpt -%}
+                <p class="vtx-blog-card__excerpt vtx-body-sm">{{ article.excerpt | strip_html | truncate: 120 }}</p>
+              {%- endif -%}
+              <footer class="vtx-blog-card__footer">
+                {%- if section.settings.show_date -%}
+                  <time class="vtx-blog-card__date vtx-body-xs" datetime="{{ article.published_at | date: '%Y-%m-%d' }}">
+                    {{ article.published_at | date: '%B %d, %Y' }}
+                  </time>
+                {%- endif -%}
+                <a href="{{ article.url }}" class="vtx-blog-card__read-more">
+                  {{ 'blogs.article.read_more' | t }}
+                  {%- render 'icon', name: 'arrow-right', size: 14 -%}
+                </a>
+              </footer>
+            </div>
+          </article>
+        </li>
+      {%- endfor -%}
+    </ul>
+
+  </div>
+</section>
+
+{%- style -%}
+  .vtx-blog-posts__header {
+    display: flex; align-items: flex-end;
+    justify-content: space-between; gap: 1.6rem;
+    flex-wrap: wrap; margin-bottom: 3.2rem;
+  }
+  .vtx-blog-posts__grid {
+    display: grid; gap: 2.4rem;
+    grid-template-columns: 1fr;
+  }
+  @media screen and (min-width: 750px) {
+    .vtx-blog-posts__grid--2 { grid-template-columns: repeat(2, 1fr); }
+    .vtx-blog-posts__grid--3 { grid-template-columns: repeat(3, 1fr); }
+  }
+{%- endstyle -%}
+
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "Blog posts",
+  "class": "vtx-section-blog-posts",
+  "settings": [
+    {
+      "type": "text",
+      "id": "eyebrow",
+      "label": "Eyebrow text"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "From the blog"
+    },
+    {
+      "type": "blog",
+      "id": "blog",
+      "label": "Blog"
+    },
+    {
+      "type": "range",
+      "id": "post_count",
+      "min": 2,
+      "max": 6,
+      "step": 1,
+      "default": 3,
+      "label": "Posts to show"
+    },
+    {
+      "type": "select",
+      "id": "columns",
+      "label": "Columns on desktop",
+      "options": [
+        { "value": "2", "label": "2" },
+        { "value": "3", "label": "3" }
+      ],
+      "default": "3"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_excerpt",
+      "label": "Show excerpt",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_date",
+      "label": "Show date",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_view_all",
+      "label": "Show view all button",
+      "default": true
+    },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Color scheme",
+      "default": "scheme-2"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Blog posts",
+      "settings": {
+        "heading": "From the blog",
+        "post_count": 3,
+        "columns": "3"
+      }
+    }
+  ]
+}
+{% endschema %}

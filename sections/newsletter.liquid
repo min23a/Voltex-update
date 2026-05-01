@@ -1,0 +1,142 @@
+{%- comment -%}
+  newsletter.liquid
+  Email newsletter signup using Shopify's native customer form.
+{%- endcomment -%}
+
+<section
+  class="vtx-newsletter vtx-section color-{{ section.settings.color_scheme }}"
+  data-section-id="{{ section.id }}"
+>
+  <div class="vtx-container vtx-container--narrow">
+    <div class="vtx-newsletter__inner vtx-reveal">
+
+      {%- if section.settings.eyebrow != blank -%}
+        <p class="vtx-eyebrow">{{ section.settings.eyebrow | escape }}</p>
+      {%- endif -%}
+      {%- if section.settings.heading != blank -%}
+        <h2 class="vtx-h2 vtx-newsletter__heading">{{ section.settings.heading | escape }}</h2>
+      {%- endif -%}
+      {%- if section.settings.description != blank -%}
+        <p class="vtx-body vtx-newsletter__desc">{{ section.settings.description | escape }}</p>
+      {%- endif -%}
+
+      {%- form 'customer', id: 'vtx-newsletter-form' -%}
+        <input type="hidden" name="contact[tags]" value="newsletter">
+
+        {%- if form.posted_successfully? -%}
+          <p class="vtx-newsletter__success" role="status">
+            {%- render 'icon', name: 'check', size: 18 -%}
+            {{ 'newsletter.success' | t }}
+          </p>
+        {%- elsif form.errors -%}
+          <p class="vtx-newsletter__error" role="alert">
+            {%- if form.errors contains 'email' -%}
+              {{ 'newsletter.error_already_subscribed' | t }}
+            {%- else -%}
+              {{ form.errors | default_errors }}
+            {%- endif -%}
+          </p>
+        {%- endif -%}
+
+        {%- unless form.posted_successfully? -%}
+          <div class="vtx-newsletter__form">
+            <label class="vtx-sr-only" for="vtx-newsletter-email">{{ 'newsletter.label' | t }}</label>
+            <input
+              id="vtx-newsletter-email"
+              type="email"
+              name="contact[email]"
+              class="vtx-field vtx-newsletter__input"
+              value="{{ form.email }}"
+              placeholder="{{ 'newsletter.placeholder' | t }}"
+              autocomplete="email"
+              required
+              aria-required="true"
+            >
+            <button type="submit" class="vtx-btn vtx-btn--primary">
+              {{ 'newsletter.button_label' | t }}
+            </button>
+          </div>
+        {%- endunless -%}
+
+        {%- if section.settings.disclaimer != blank -%}
+          <p class="vtx-newsletter__disclaimer vtx-body-xs">{{ section.settings.disclaimer }}</p>
+        {%- endif -%}
+      {%- endform -%}
+
+    </div>
+  </div>
+</section>
+
+{%- style -%}
+  .vtx-newsletter__inner {
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2rem;
+  }
+  .vtx-newsletter__heading { color: var(--vtx-text-primary); }
+  .vtx-newsletter__desc    { color: var(--vtx-text-secondary); max-width: 44rem; }
+  .vtx-newsletter__form {
+    display: flex;
+    gap: 1rem;
+    width: 100%;
+    max-width: 48rem;
+    flex-wrap: wrap;
+  }
+  .vtx-newsletter__input { flex: 1; min-width: 20rem; }
+  .vtx-newsletter__success {
+    display: inline-flex; align-items: center; gap: 0.6rem;
+    color: var(--vtx-neon-primary); font-weight: 600; font-size: 1.5rem;
+  }
+  .vtx-newsletter__error { color: #FF2D78; font-size: 1.4rem; }
+  .vtx-newsletter__disclaimer { color: var(--vtx-text-muted); max-width: 40rem; }
+  .vtx-newsletter__disclaimer a { color: var(--vtx-text-muted); }
+{%- endstyle -%}
+
+{% schema %}
+{
+  "name": "Newsletter",
+  "class": "vtx-section-newsletter",
+  "settings": [
+    {
+      "type": "text",
+      "id": "eyebrow",
+      "label": "Eyebrow text"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Stay in the loop"
+    },
+    {
+      "type": "text",
+      "id": "description",
+      "label": "Description",
+      "default": "Subscribe for new arrivals, exclusive offers, and the latest updates."
+    },
+    {
+      "type": "richtext",
+      "id": "disclaimer",
+      "label": "Privacy disclaimer",
+      "info": "E.g. a link to your privacy policy."
+    },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Color scheme",
+      "default": "scheme-3"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Newsletter",
+      "settings": {
+        "heading": "Stay in the loop",
+        "description": "Subscribe for new arrivals, exclusive offers, and the latest updates."
+      }
+    }
+  ]
+}
+{% endschema %}

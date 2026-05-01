@@ -1,0 +1,996 @@
+{%- comment -%}
+  site-header.liquid
+  Full-featured cyberpunk site header.
+  Features: sticky, glassmorphism, predictive search drawer,
+  mobile hamburger menu, cart icon with live count, account link,
+  dark/light mode toggle (if enabled).
+  No Dawn classes. All vtx- prefixed.
+{%- endcomment -%}
+
+{%- liquid
+  assign show_toggle     = settings.voltex_show_theme_toggle
+  assign logo_img        = settings.logo
+  assign logo_width      = settings.logo_width | default: 120
+  assign cart_type       = settings.cart_type
+  assign enable_search   = section.settings.enable_search
+  assign show_account    = section.settings.show_account_link
+  assign header_sticky   = section.settings.sticky_header
+  assign logo_position   = section.settings.logo_position | default: 'left'
+  assign nav_menu        = section.settings.menu
+-%}
+
+<header
+  class="vtx-header{% if header_sticky %} vtx-header--sticky{% endif %}"
+  data-vtx-header
+  role="banner"
+>
+  {%- comment -%} Neon border bottom accent line {%- endcomment -%}
+  <div class="vtx-header__accent-line" aria-hidden="true"></div>
+
+  <div class="vtx-header__inner vtx-container">
+
+    {%- comment -%} ── Hamburger (mobile) ── {%- endcomment -%}
+    <button
+      class="vtx-header__hamburger vtx-btn--icon"
+      aria-expanded="false"
+      aria-controls="vtx-mobile-menu"
+      aria-label="{{ 'sections.header.menu' | t }}"
+      data-vtx-hamburger
+      type="button"
+    >
+      {%- render 'icon', name: 'menu', size: 22 -%}
+    </button>
+
+    {%- comment -%} ── Logo ── {%- endcomment -%}
+    <a
+      href="{{ routes.root_url }}"
+      class="vtx-header__logo vtx-header__logo--{{ logo_position }}"
+      aria-label="{{ shop.name | escape }}"
+    >
+      {%- if logo_img != blank -%}
+        <img
+          src="{{ logo_img | image_url: width: logo_width | times: 2 }}"
+          srcset="
+            {{ logo_img | image_url: width: logo_width }} {{ logo_width }}w,
+            {{ logo_img | image_url: width: logo_width | times: 2 }} {{ logo_width | times: 2 }}w
+          "
+          sizes="{{ logo_width }}px"
+          alt="{{ shop.name | escape }}"
+          width="{{ logo_width }}"
+          height="{{ logo_img.height | times: logo_width | divided_by: logo_img.width }}"
+          loading="eager"
+          fetchpriority="high"
+          class="vtx-header__logo-img"
+        >
+      {%- else -%}
+        <span class="vtx-header__logo-text">{{ shop.name | escape }}</span>
+      {%- endif -%}
+    </a>
+
+    {%- comment -%} ── Desktop nav ── {%- endcomment -%}
+    {%- if nav_menu != blank -%}
+      <nav
+        class="vtx-header__nav"
+        aria-label="{{ 'sections.header.menu' | t }}"
+        role="navigation"
+      >
+        <ul class="vtx-header__nav-list" role="list">
+          {%- for link in linklists[nav_menu].links -%}
+            {%- assign has_children = false -%}
+            {%- if link.links.size > 0 -%}
+              {%- assign has_children = true -%}
+            {%- endif -%}
+            <li
+              class="vtx-header__nav-item{% if has_children %} vtx-header__nav-item--has-dropdown{% endif %}"
+              role="listitem"
+            >
+              <a
+                href="{{ link.url }}"
+                class="vtx-header__nav-link{% if link.active %} vtx-header__nav-link--active{% endif %}"
+                {% if has_children %}
+                  aria-haspopup="true"
+                  aria-expanded="false"
+                  data-vtx-dropdown-toggle
+                {% endif %}
+              >
+                {{ link.title | escape }}
+                {%- if has_children -%}
+                  <span class="vtx-header__nav-arrow" aria-hidden="true">
+                    {%- render 'icon', name: 'chevron-down', size: 14 -%}
+                  </span>
+                {%- endif -%}
+              </a>
+
+              {%- if has_children -%}
+                <div class="vtx-header__dropdown" role="region">
+                  <ul class="vtx-header__dropdown-list" role="list">
+                    {%- for child in link.links -%}
+                      <li role="listitem">
+                        <a
+                          href="{{ child.url }}"
+                          class="vtx-header__dropdown-link{% if child.active %} vtx-header__dropdown-link--active{% endif %}"
+                        >
+                          {{ child.title | escape }}
+                          {%- if child.links.size > 0 -%}
+                            {%- comment -%} Level 3 — flat list under same dropdown {%- endcomment -%}
+                          {%- endif -%}
+                        </a>
+                      </li>
+                    {%- endfor -%}
+                  </ul>
+                </div>
+              {%- endif -%}
+            </li>
+          {%- endfor -%}
+        </ul>
+      </nav>
+    {%- endif -%}
+
+    {%- comment -%} ── Icon cluster ── {%- endcomment -%}
+    <div class="vtx-header__icons" role="group" aria-label="Site actions">
+
+      {%- comment -%} Search button {%- endcomment -%}
+      {%- if enable_search -%}
+        <button
+          class="vtx-header__icon-btn"
+          aria-label="{{ 'sections.header.search' | t }}"
+          aria-expanded="false"
+          aria-controls="vtx-search-drawer"
+          data-vtx-search-open
+          type="button"
+        >
+          {%- render 'icon', name: 'search', size: 20 -%}
+        </button>
+      {%- endif -%}
+
+      {%- comment -%} Dark/light toggle {%- endcomment -%}
+      {%- if show_toggle -%}
+        <vtx-scheme-toggle>
+          <button
+            class="vtx-header__icon-btn"
+            data-vtx-toggle-btn
+            type="button"
+          >
+            <span class="vtx-scheme-icon vtx-scheme-icon--dark" aria-hidden="true">
+              {%- render 'icon', name: 'moon', size: 18 -%}
+            </span>
+            <span class="vtx-scheme-icon vtx-scheme-icon--light" aria-hidden="true">
+              {%- render 'icon', name: 'sun', size: 18 -%}
+            </span>
+          </button>
+        </vtx-scheme-toggle>
+      {%- endif -%}
+
+      {%- comment -%} Account link {%- endcomment -%}
+      {%- if show_account -%}
+        {%- if customer -%}
+          <a
+            href="{{ routes.account_url }}"
+            class="vtx-header__icon-btn"
+            aria-label="{{ 'customer.account.title' | t }}"
+          >
+            {%- render 'icon', name: 'account', size: 20 -%}
+          </a>
+        {%- else -%}
+          <a
+            href="{{ routes.account_login_url }}"
+            class="vtx-header__icon-btn"
+            aria-label="{{ 'customer.login.title' | t }}"
+          >
+            {%- render 'icon', name: 'account', size: 20 -%}
+          </a>
+        {%- endif -%}
+      {%- endif -%}
+
+      {%- comment -%} Cart button {%- endcomment -%}
+      {%- if cart_type == 'drawer' -%}
+        <button
+          class="vtx-header__icon-btn vtx-header__cart-btn"
+          aria-label="{{ 'sections.header.cart_count' | t: count: cart.item_count }}"
+          data-vtx-cart-open
+          type="button"
+        >
+          {%- render 'icon', name: 'cart', size: 20 -%}
+          <span
+            class="vtx-header__cart-count{% if cart.item_count == 0 %} vtx-cart-count--hidden{% endif %}"
+            data-vtx-cart-count
+            aria-hidden="true"
+          >{{ cart.item_count }}</span>
+        </button>
+      {%- else -%}
+        <a
+          href="{{ routes.cart_url }}"
+          class="vtx-header__icon-btn vtx-header__cart-btn"
+          aria-label="{{ 'sections.header.cart_count' | t: count: cart.item_count }}"
+        >
+          {%- render 'icon', name: 'cart', size: 20 -%}
+          <span
+            class="vtx-header__cart-count{% if cart.item_count == 0 %} vtx-cart-count--hidden{% endif %}"
+            data-vtx-cart-count
+            aria-hidden="true"
+          >{{ cart.item_count }}</span>
+        </a>
+      {%- endif -%}
+    </div>
+  </div>
+</header>
+
+{%- comment -%} ── Mobile menu drawer ── {%- endcomment -%}
+<div
+  id="vtx-mobile-menu"
+  class="vtx-mobile-menu"
+  data-vtx-mobile-menu
+  aria-hidden="true"
+  role="dialog"
+  aria-modal="true"
+  aria-label="{{ 'sections.header.menu' | t }}"
+>
+  <div class="vtx-mobile-menu__header">
+    <span class="vtx-mobile-menu__title">{{ 'sections.header.menu' | t }}</span>
+    <button
+      class="vtx-mobile-menu__close vtx-btn--icon"
+      data-vtx-mobile-menu-close
+      aria-label="{{ 'accessibility.close' | t }}"
+      type="button"
+    >
+      {%- render 'icon', name: 'close', size: 20 -%}
+    </button>
+  </div>
+
+  <nav class="vtx-mobile-menu__nav" aria-label="{{ 'sections.header.menu' | t }}">
+    <ul class="vtx-mobile-menu__list" role="list">
+      {%- if nav_menu != blank -%}
+        {%- for link in linklists[nav_menu].links -%}
+          <li class="vtx-mobile-menu__item" role="listitem">
+            {%- if link.links.size > 0 -%}
+              <button
+                class="vtx-mobile-menu__link vtx-mobile-menu__link--parent"
+                aria-expanded="false"
+                data-vtx-mobile-expand
+                type="button"
+              >
+                {{ link.title | escape }}
+                <span aria-hidden="true">{%- render 'icon', name: 'chevron-down', size: 16 -%}</span>
+              </button>
+              <ul class="vtx-mobile-menu__sub-list" role="list" hidden>
+                {%- for child in link.links -%}
+                  <li role="listitem">
+                    <a
+                      href="{{ child.url }}"
+                      class="vtx-mobile-menu__sub-link{% if child.active %} vtx-mobile-menu__sub-link--active{% endif %}"
+                    >
+                      {{ child.title | escape }}
+                    </a>
+                  </li>
+                {%- endfor -%}
+              </ul>
+            {%- else -%}
+              <a
+                href="{{ link.url }}"
+                class="vtx-mobile-menu__link{% if link.active %} vtx-mobile-menu__link--active{% endif %}"
+              >
+                {{ link.title | escape }}
+              </a>
+            {%- endif -%}
+          </li>
+        {%- endfor -%}
+      {%- endif -%}
+    </ul>
+  </nav>
+
+  <div class="vtx-mobile-menu__footer">
+    {%- if show_account -%}
+      {%- if customer -%}
+        <a href="{{ routes.account_url }}" class="vtx-mobile-menu__account-link">
+          {%- render 'icon', name: 'account', size: 18 -%}
+          {{ customer.first_name | default: 'customer.account.title' | t }}
+        </a>
+      {%- else -%}
+        <a href="{{ routes.account_login_url }}" class="vtx-mobile-menu__account-link">
+          {%- render 'icon', name: 'account', size: 18 -%}
+          {{ 'customer.login.title' | t }}
+        </a>
+      {%- endif -%}
+    {%- endif -%}
+    {%- if show_toggle -%}
+      <vtx-scheme-toggle>
+        <button
+          class="vtx-mobile-menu__toggle"
+          data-vtx-toggle-btn
+          type="button"
+        >
+          <span class="vtx-scheme-icon vtx-scheme-icon--dark" aria-hidden="true">
+            {%- render 'icon', name: 'moon', size: 16 -%}
+          </span>
+          <span class="vtx-scheme-icon vtx-scheme-icon--light" aria-hidden="true">
+            {%- render 'icon', name: 'sun', size: 16 -%}
+          </span>
+          <span>{{ 'general.close' | t }}</span>
+        </button>
+      </vtx-scheme-toggle>
+    {%- endif -%}
+  </div>
+</div>
+
+{%- comment -%} ── Overlay ── {%- endcomment -%}
+<div class="vtx-overlay" data-vtx-overlay aria-hidden="true"></div>
+
+{%- comment -%} ── Search drawer ── {%- endcomment -%}
+{%- if enable_search -%}
+  <div
+    id="vtx-search-drawer"
+    class="vtx-search-drawer"
+    data-vtx-search-drawer
+    role="dialog"
+    aria-modal="true"
+    aria-label="{{ 'sections.header.search' | t }}"
+    aria-hidden="true"
+  >
+    <div class="vtx-search-drawer__inner">
+      <form
+        action="{{ routes.search_url }}"
+        method="get"
+        class="vtx-search-drawer__form"
+        role="search"
+      >
+        <input type="hidden" name="type" value="product,article,page">
+        <div class="vtx-search-drawer__input-wrap">
+          <span class="vtx-search-drawer__input-icon" aria-hidden="true">
+            {%- render 'icon', name: 'search', size: 18 -%}
+          </span>
+          <input
+            type="search"
+            name="q"
+            class="vtx-search-drawer__input"
+            placeholder="{{ 'search.placeholder' | t }}"
+            autocomplete="off"
+            autocorrect="off"
+            autocapitalize="off"
+            spellcheck="false"
+            data-vtx-search-input
+            aria-label="{{ 'search.search' | t }}"
+          >
+          <button
+            type="button"
+            class="vtx-search-drawer__clear"
+            data-vtx-search-clear
+            aria-label="{{ 'general.search.reset' | t }}"
+            hidden
+          >
+            {%- render 'icon', name: 'close', size: 16 -%}
+          </button>
+        </div>
+        <button
+          class="vtx-btn vtx-btn--primary"
+          type="submit"
+        >
+          {{ 'search.search' | t }}
+        </button>
+      </form>
+
+      {%- if settings.predictive_search_enabled -%}
+        <div
+          class="vtx-search-drawer__results"
+          data-vtx-search-results
+          role="region"
+          aria-label="{{ 'search.results' | t }}"
+          aria-live="polite"
+        ></div>
+      {%- endif -%}
+    </div>
+  </div>
+{%- endif -%}
+
+{%- style -%}
+  /* ── Header core ── */
+  .vtx-header {
+    position: relative;
+    background: var(--vtx-bg-glass);
+    backdrop-filter: blur(24px);
+    -webkit-backdrop-filter: blur(24px);
+    border-bottom: 1px solid var(--vtx-border-subtle);
+    z-index: var(--voltex-z-sticky, 100);
+    transition: background var(--voltex-dur-slow, 380ms) ease,
+                border-color var(--voltex-dur-slow, 380ms) ease;
+  }
+  .vtx-header--sticky {
+    position: sticky;
+    top: 0;
+  }
+
+  /* Neon accent line */
+  .vtx-header__accent-line {
+    position: absolute;
+    bottom: -1px;
+    left: 0;
+    right: 0;
+    height: 1px;
+    background: var(--vtx-gradient-neon);
+    opacity: 0;
+    transition: opacity 0.3s;
+  }
+  [data-vtx-header-scrolled] .vtx-header__accent-line { opacity: 1; }
+
+  .vtx-header__inner {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    align-items: center;
+    gap: 2rem;
+    padding-block: {{ section.settings.header_height | default: 16 }}px;
+  }
+
+  /* Logo */
+  .vtx-header__logo {
+    display: flex;
+    align-items: center;
+    text-decoration: none;
+    flex-shrink: 0;
+  }
+  .vtx-header__logo-img {
+    width: {{ logo_width }}px;
+    height: auto;
+    display: block;
+  }
+  .vtx-header__logo-text {
+    font-family: var(--vtx-font-heading-family);
+    font-size: 2.2rem;
+    font-weight: 800;
+    background: var(--vtx-gradient-neon);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    letter-spacing: -0.01em;
+    white-space: nowrap;
+  }
+
+  /* Desktop nav */
+  .vtx-header__nav { display: none; }
+  @media screen and (min-width: 990px) {
+    .vtx-header__nav { display: flex; align-items: center; justify-content: center; }
+  }
+  .vtx-header__nav-list {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+  }
+  .vtx-header__nav-item { position: relative; }
+  .vtx-header__nav-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    padding: 0.8rem 1.2rem;
+    font-size: 1.4rem;
+    font-weight: 600;
+    color: var(--vtx-text-secondary);
+    text-decoration: none;
+    border-radius: 0.6rem;
+    letter-spacing: 0.02em;
+    transition: color 0.15s, background 0.15s;
+  }
+  .vtx-header__nav-link:hover,
+  .vtx-header__nav-link--active {
+    color: var(--vtx-neon-primary);
+    background: rgba(0, 255, 136, 0.06);
+  }
+  .vtx-header__nav-arrow {
+    display: flex;
+    transition: transform 0.2s;
+  }
+  .vtx-header__nav-item--has-dropdown:hover .vtx-header__nav-arrow,
+  .vtx-header__nav-item--has-dropdown [aria-expanded="true"] .vtx-header__nav-arrow {
+    transform: rotate(180deg);
+  }
+
+  /* Dropdown */
+  .vtx-header__dropdown {
+    position: absolute;
+    top: calc(100% + 0.8rem);
+    left: 50%;
+    transform: translateX(-50%);
+    min-width: 20rem;
+    background: var(--vtx-bg-elevated);
+    border: 1px solid var(--vtx-border-default);
+    border-radius: 1rem;
+    padding: 0.6rem;
+    opacity: 0;
+    pointer-events: none;
+    transform: translateX(-50%) translateY(-0.8rem);
+    transition: opacity 0.18s, transform 0.18s;
+    z-index: calc(var(--voltex-z-sticky, 100) + 1);
+    box-shadow: 0 8px 32px rgba(0,0,0,0.5), var(--voltex-glow-card, none);
+  }
+  .vtx-header__nav-item--has-dropdown:hover .vtx-header__dropdown,
+  .vtx-header__nav-item--has-dropdown [aria-expanded="true"] ~ .vtx-header__dropdown {
+    opacity: 1;
+    pointer-events: auto;
+    transform: translateX(-50%) translateY(0);
+  }
+  .vtx-header__dropdown-list { display: flex; flex-direction: column; gap: 0.2rem; }
+  .vtx-header__dropdown-link {
+    display: block;
+    padding: 0.8rem 1.2rem;
+    font-size: 1.4rem;
+    color: var(--vtx-text-secondary);
+    text-decoration: none;
+    border-radius: 0.6rem;
+    transition: color 0.12s, background 0.12s;
+    white-space: nowrap;
+  }
+  .vtx-header__dropdown-link:hover,
+  .vtx-header__dropdown-link--active {
+    color: var(--vtx-neon-primary);
+    background: rgba(0,255,136,0.06);
+  }
+
+  /* Icon cluster */
+  .vtx-header__icons {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    justify-content: flex-end;
+  }
+  .vtx-header__icon-btn {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 4rem;
+    height: 4rem;
+    color: var(--vtx-text-secondary);
+    border-radius: 0.8rem;
+    border: 1px solid transparent;
+    transition: color 0.15s, background 0.15s, border-color 0.15s;
+  }
+  .vtx-header__icon-btn:hover {
+    color: var(--vtx-neon-primary);
+    background: rgba(0,255,136,0.06);
+    border-color: var(--vtx-border-subtle);
+  }
+
+  /* Cart count bubble */
+  .vtx-header__cart-count {
+    position: absolute;
+    top: 0.3rem;
+    right: 0.3rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 1.6rem;
+    height: 1.6rem;
+    padding-inline: 0.3rem;
+    font-size: 1rem;
+    font-weight: 700;
+    color: #0A0A0F;
+    background: var(--vtx-neon-primary);
+    border-radius: 9999px;
+    line-height: 1;
+    pointer-events: none;
+    transition: transform 0.2s;
+  }
+  .vtx-cart-count--hidden { display: none; }
+
+  /* Theme toggle icon visibility */
+  [data-vtx-theme="dark"] .vtx-scheme-icon--light  { display: none; }
+  [data-vtx-theme="dark"] .vtx-scheme-icon--dark   { display: flex; }
+  [data-vtx-theme="light"] .vtx-scheme-icon--dark  { display: none; }
+  [data-vtx-theme="light"] .vtx-scheme-icon--light { display: flex; }
+
+  /* Hamburger — mobile only */
+  .vtx-header__hamburger {
+    display: flex;
+    color: var(--vtx-text-secondary);
+    width: 4rem;
+    height: 4rem;
+    align-items: center;
+    justify-content: center;
+    border-radius: 0.8rem;
+    border: 1px solid transparent;
+    transition: color 0.15s, border-color 0.15s;
+  }
+  .vtx-header__hamburger:hover {
+    color: var(--vtx-neon-primary);
+    border-color: var(--vtx-border-subtle);
+  }
+  @media screen and (min-width: 990px) {
+    .vtx-header__hamburger { display: none; }
+  }
+
+  /* ── Mobile menu ── */
+  .vtx-mobile-menu {
+    position: fixed;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    width: min(32rem, 100vw);
+    background: var(--vtx-bg-surface);
+    border-right: 1px solid var(--vtx-border-subtle);
+    z-index: var(--voltex-z-drawer, 200);
+    display: flex;
+    flex-direction: column;
+    transform: translateX(-100%);
+    transition: transform 0.32s cubic-bezier(0.4, 0, 0.2, 1);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+  .vtx-mobile-menu--open {
+    transform: translateX(0);
+  }
+  .vtx-mobile-menu__header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 1.6rem 2rem;
+    border-bottom: 1px solid var(--vtx-border-subtle);
+    flex-shrink: 0;
+  }
+  .vtx-mobile-menu__title {
+    font-family: var(--vtx-font-heading-family);
+    font-size: 1.6rem;
+    font-weight: 700;
+    color: var(--vtx-text-primary);
+  }
+  .vtx-mobile-menu__close {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 3.6rem;
+    height: 3.6rem;
+    color: var(--vtx-text-secondary);
+    border: 1px solid var(--vtx-border-subtle);
+    border-radius: 0.8rem;
+  }
+  .vtx-mobile-menu__nav { flex: 1; padding: 1.2rem 1.6rem; }
+  .vtx-mobile-menu__list { display: flex; flex-direction: column; gap: 0.2rem; }
+  .vtx-mobile-menu__item { display: flex; flex-direction: column; }
+  .vtx-mobile-menu__link {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 1.1rem 1.2rem;
+    font-size: 1.5rem;
+    font-weight: 600;
+    color: var(--vtx-text-secondary);
+    text-decoration: none;
+    border-radius: 0.8rem;
+    transition: color 0.12s, background 0.12s;
+  }
+  .vtx-mobile-menu__link:hover,
+  .vtx-mobile-menu__link--active,
+  .vtx-mobile-menu__link--parent:hover {
+    color: var(--vtx-neon-primary);
+    background: rgba(0,255,136,0.06);
+  }
+  .vtx-mobile-menu__link--parent { width: 100%; text-align: left; border: none; background: none; }
+  .vtx-mobile-menu__sub-list { padding: 0.4rem 0 0.4rem 1.6rem; display: flex; flex-direction: column; gap: 0.2rem; }
+  .vtx-mobile-menu__sub-link {
+    display: block;
+    padding: 0.8rem 1rem;
+    font-size: 1.4rem;
+    color: var(--vtx-text-muted);
+    text-decoration: none;
+    border-radius: 0.6rem;
+    transition: color 0.12s;
+  }
+  .vtx-mobile-menu__sub-link:hover,
+  .vtx-mobile-menu__sub-link--active { color: var(--vtx-neon-primary); }
+  .vtx-mobile-menu__footer {
+    padding: 1.6rem 2rem;
+    border-top: 1px solid var(--vtx-border-subtle);
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    flex-shrink: 0;
+  }
+  .vtx-mobile-menu__account-link {
+    display: flex;
+    align-items: center;
+    gap: 0.8rem;
+    font-size: 1.4rem;
+    color: var(--vtx-text-secondary);
+    text-decoration: none;
+  }
+  .vtx-mobile-menu__account-link:hover { color: var(--vtx-neon-primary); }
+  .vtx-mobile-menu__toggle {
+    display: flex;
+    align-items: center;
+    gap: 0.8rem;
+    font-size: 1.4rem;
+    color: var(--vtx-text-secondary);
+    border: none;
+    background: none;
+    padding: 0;
+    cursor: pointer;
+  }
+
+  /* ── Search drawer (top-anchored) ── */
+  .vtx-search-drawer {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    background: var(--vtx-bg-elevated);
+    border-bottom: 1px solid var(--vtx-border-default);
+    z-index: var(--voltex-z-drawer, 200);
+    transform: translateY(-100%);
+    transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    box-shadow: 0 16px 48px rgba(0,0,0,0.5);
+  }
+  .vtx-search-drawer--open { transform: translateY(0); }
+  .vtx-search-drawer__inner {
+    max-width: var(--vtx-page-width, 128rem);
+    margin-inline: auto;
+    padding: 2rem clamp(1.6rem, 4vw, 5.5rem);
+    display: flex;
+    flex-direction: column;
+    gap: 1.6rem;
+  }
+  .vtx-search-drawer__form {
+    display: flex;
+    gap: 1.2rem;
+    align-items: center;
+  }
+  .vtx-search-drawer__input-wrap {
+    position: relative;
+    flex: 1;
+    display: flex;
+    align-items: center;
+  }
+  .vtx-search-drawer__input-icon {
+    position: absolute;
+    left: 1.2rem;
+    color: var(--vtx-text-muted);
+    display: flex;
+    pointer-events: none;
+  }
+  .vtx-search-drawer__input {
+    width: 100%;
+    background: var(--vtx-bg-base);
+    border: 1px solid var(--vtx-border-subtle);
+    border-radius: 0.8rem;
+    color: var(--vtx-text-primary);
+    padding: 1.1rem 4rem 1.1rem 4rem;
+    font-size: 1.5rem;
+    font-family: inherit;
+    -webkit-appearance: none;
+  }
+  .vtx-search-drawer__input:focus {
+    outline: none;
+    border-color: var(--vtx-neon-primary);
+    box-shadow: 0 0 0 3px rgba(0,255,136,0.12);
+  }
+  .vtx-search-drawer__input::placeholder { color: var(--vtx-text-muted); }
+  .vtx-search-drawer__clear {
+    position: absolute;
+    right: 0.8rem;
+    display: flex;
+    align-items: center;
+    color: var(--vtx-text-muted);
+  }
+  .vtx-search-drawer__results { padding-block: 0.8rem 1.6rem; }
+{%- endstyle -%}
+
+<script>
+(function () {
+  var header      = document.querySelector('[data-vtx-header]');
+  var hamburger   = document.querySelector('[data-vtx-hamburger]');
+  var mobileMenu  = document.getElementById('vtx-mobile-menu');
+  var overlay     = document.querySelector('[data-vtx-overlay]');
+  var searchOpen  = document.querySelector('[data-vtx-search-open]');
+  var searchDrawer= document.querySelector('[data-vtx-search-drawer]');
+  var searchInput = document.querySelector('[data-vtx-search-input]');
+  var searchClear = document.querySelector('[data-vtx-search-clear]');
+  var cartOpen    = document.querySelectorAll('[data-vtx-cart-open]');
+  var expandBtns  = document.querySelectorAll('[data-vtx-mobile-expand]');
+  var menuClose   = document.querySelector('[data-vtx-mobile-menu-close]');
+
+  var removeTrap  = null;
+  var prevFocus   = null;
+
+  /* ── Sticky scroll accent ── */
+  if (header) {
+    window.addEventListener('scroll', function () {
+      if (window.scrollY > 20) {
+        header.setAttribute('data-vtx-header-scrolled', '');
+      } else {
+        header.removeAttribute('data-vtx-header-scrolled');
+      }
+    }, { passive: true });
+  }
+
+  /* ── Mobile menu ── */
+  function openMobileMenu() {
+    if (!mobileMenu) return;
+    prevFocus = document.activeElement;
+    mobileMenu.classList.add('vtx-mobile-menu--open');
+    mobileMenu.setAttribute('aria-hidden', 'false');
+    if (hamburger) hamburger.setAttribute('aria-expanded', 'true');
+    if (overlay) overlay.classList.add('vtx-overlay--active');
+    if (window.VtxDom) {
+      window.VtxDom.lockScroll();
+      removeTrap = window.VtxDom.trapFocus(mobileMenu);
+    }
+  }
+
+  function closeMobileMenu() {
+    if (!mobileMenu) return;
+    mobileMenu.classList.remove('vtx-mobile-menu--open');
+    mobileMenu.setAttribute('aria-hidden', 'true');
+    if (hamburger) hamburger.setAttribute('aria-expanded', 'false');
+    if (overlay) overlay.classList.remove('vtx-overlay--active');
+    if (window.VtxDom) {
+      window.VtxDom.unlockScroll();
+      if (removeTrap) removeTrap();
+    }
+    if (prevFocus) prevFocus.focus();
+  }
+
+  if (hamburger) hamburger.addEventListener('click', openMobileMenu);
+  if (menuClose) menuClose.addEventListener('click', closeMobileMenu);
+  if (overlay)   overlay.addEventListener('click', function () { closeMobileMenu(); closeSearchDrawer(); });
+
+  /* Escape key closes everything */
+  document.addEventListener('keydown', function (e) {
+    if (e.key !== 'Escape') return;
+    closeMobileMenu();
+    closeSearchDrawer();
+  });
+
+  /* ── Mobile accordion ── */
+  expandBtns.forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var expanded = btn.getAttribute('aria-expanded') === 'true';
+      btn.setAttribute('aria-expanded', !expanded);
+      var sub = btn.nextElementSibling;
+      if (sub) sub.hidden = expanded;
+    });
+  });
+
+  /* ── Search drawer ── */
+  function openSearchDrawer() {
+    if (!searchDrawer) return;
+    searchDrawer.classList.add('vtx-search-drawer--open');
+    searchDrawer.setAttribute('aria-hidden', 'false');
+    if (searchOpen) searchOpen.setAttribute('aria-expanded', 'true');
+    if (overlay) overlay.classList.add('vtx-overlay--active');
+    setTimeout(function () { if (searchInput) searchInput.focus(); }, 80);
+  }
+
+  function closeSearchDrawer() {
+    if (!searchDrawer) return;
+    searchDrawer.classList.remove('vtx-search-drawer--open');
+    searchDrawer.setAttribute('aria-hidden', 'true');
+    if (searchOpen) searchOpen.setAttribute('aria-expanded', 'false');
+    if (overlay) overlay.classList.remove('vtx-overlay--active');
+  }
+
+  if (searchOpen)  searchOpen.addEventListener('click', openSearchDrawer);
+  if (searchClear && searchInput) {
+    searchInput.addEventListener('input', function () {
+      searchClear.hidden = searchInput.value.length === 0;
+    });
+    searchClear.addEventListener('click', function () {
+      searchInput.value = '';
+      searchClear.hidden = true;
+      searchInput.focus();
+    });
+  }
+
+  /* ── Cart drawer open ── */
+  cartOpen.forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      if (window.VtxBus && window.VtxEvents) {
+        window.VtxBus.publish(window.VtxEvents.CART_OPENED);
+      }
+    });
+  });
+
+  /* ── Predictive search ── */
+  {% if settings.predictive_search_enabled %}
+  if (searchInput && window.VtxDom) {
+    var doSearch = window.VtxDom.debounce(function () {
+      var q = searchInput.value.trim();
+      var resultsEl = document.querySelector('[data-vtx-search-results]');
+      if (!resultsEl || q.length < 2) {
+        if (resultsEl) resultsEl.innerHTML = '';
+        return;
+      }
+      var url = '{{ routes.predictive_search_url }}.json?q=' + encodeURIComponent(q) + '&resources[type]=product,article,page&resources[limit]=6&fields=title,vendor,handle,image';
+      fetch(url, { headers: { 'X-Requested-With': 'XMLHttpRequest' } })
+        .then(function (res) { return res.json(); })
+        .then(function (data) {
+          renderPredictive(resultsEl, data.resources);
+        })
+        .catch(function () {});
+    }, 280);
+
+    searchInput.addEventListener('input', doSearch);
+  }
+
+  function renderPredictive(container, resources) {
+    var html = '';
+    var products = (resources && resources.results && resources.results.products) || [];
+    if (products.length) {
+      html += '<ul class="vtx-predictive-list" role="list">';
+      products.forEach(function (p) {
+        var imgHtml = p.image
+          ? '<img src="' + p.image + '" alt="" width="48" height="48" loading="lazy">'
+          : '<div class="vtx-predictive-img-placeholder"></div>';
+        html += '<li class="vtx-predictive-item" role="listitem">';
+        html += '<a href="/products/' + p.handle + '" class="vtx-predictive-link">';
+        html += '<span class="vtx-predictive-img">' + imgHtml + '</span>';
+        html += '<span class="vtx-predictive-info">';
+        html += '<span class="vtx-predictive-title">' + p.title + '</span>';
+        if (p.vendor) html += '<span class="vtx-predictive-vendor">' + p.vendor + '</span>';
+        html += '</span></a></li>';
+      });
+      html += '</ul>';
+    }
+    container.innerHTML = html;
+  }
+  {% endif %}
+})();
+</script>
+
+{% schema %}
+{
+  "name": "Header",
+  "class": "vtx-section-header",
+  "settings": [
+    {
+      "type": "select",
+      "id": "logo_position",
+      "label": "Logo position",
+      "options": [
+        { "value": "left",   "label": "Left" },
+        { "value": "center", "label": "Center" }
+      ],
+      "default": "left"
+    },
+    {
+      "type": "link_list",
+      "id": "menu",
+      "label": "Menu",
+      "default": "main-menu"
+    },
+    {
+      "type": "checkbox",
+      "id": "sticky_header",
+      "label": "Sticky header",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_search",
+      "label": "Show search",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_account_link",
+      "label": "Show account link",
+      "default": true
+    },
+    {
+      "type": "range",
+      "id": "header_height",
+      "min": 8,
+      "max": 32,
+      "step": 2,
+      "default": 16,
+      "unit": "px",
+      "label": "Padding (top and bottom)"
+    },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Color scheme",
+      "default": "scheme-1"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "@app"
+    }
+  ]
+}
+{% endschema %}

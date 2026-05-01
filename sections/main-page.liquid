@@ -1,0 +1,52 @@
+{%- comment -%}
+  main-page.liquid
+  Renders a Shopify page's content with breadcrumb.
+{%- endcomment -%}
+
+<section class="vtx-page vtx-section" data-section-id="{{ section.id }}">
+  <div class="vtx-container vtx-container--narrow">
+
+    <nav class="vtx-page__breadcrumb vtx-body-xs vtx-reveal" aria-label="Breadcrumb">
+      <a href="{{ routes.root_url }}">{{ shop.name | escape }}</a>
+      <span aria-hidden="true">/</span>
+      <span aria-current="page">{{ page.title | escape }}</span>
+    </nav>
+
+    <article class="vtx-page__content vtx-reveal vtx-reveal--delay-1">
+      <header class="vtx-page__header">
+        <h1 class="vtx-h2 vtx-page__title">{{ page.title | escape }}</h1>
+        {%- if page.author != blank -%}
+          <p class="vtx-body-xs" style="color:var(--vtx-text-muted);">{{ page.author | escape }}</p>
+        {%- endif -%}
+      </header>
+      <div class="vtx-page__body rte">{{ page.content }}</div>
+    </article>
+
+  </div>
+</section>
+
+{%- style -%}
+  .vtx-page__breadcrumb {
+    display: flex; align-items: center; gap: 0.6rem;
+    margin-bottom: 2.4rem; color: var(--vtx-text-muted);
+  }
+  .vtx-page__breadcrumb a { color: var(--vtx-text-muted); text-decoration: none; }
+  .vtx-page__breadcrumb a:hover { color: var(--vtx-neon-primary); }
+  .vtx-page__header { margin-bottom: 2.4rem; padding-bottom: 2rem; border-bottom: 1px solid var(--vtx-border-subtle); }
+  .vtx-page__title  { margin-bottom: 0.4rem; }
+  .vtx-page__body   { max-width: 72rem; }
+{%- endstyle -%}
+
+{% schema %}
+{
+  "name": "Page",
+  "settings": [
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Color scheme",
+      "default": "scheme-1"
+    }
+  ]
+}
+{% endschema %}

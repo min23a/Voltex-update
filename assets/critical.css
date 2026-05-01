@@ -1,0 +1,170 @@
+/* ============================================================
+   VOLTEX — critical.css
+   Token injection target · Reset · Skip link · Body base
+   Loaded synchronously in <head>. Keep under 5 KB.
+   ============================================================ */
+
+/* ── Skip link ── */
+.vtx-skip-link {
+  position: absolute;
+  top: -100%;
+  left: 1rem;
+  z-index: 9999;
+  padding: 0.75rem 1.5rem;
+  background: var(--vtx-neon-primary, #00FF88);
+  color: #0A0A0F;
+  font-size: 0.875rem;
+  font-weight: 700;
+  text-decoration: none;
+  border-radius: 0 0 8px 8px;
+  transition: top 0.15s;
+}
+.vtx-skip-link:focus {
+  top: 0;
+}
+
+/* ── Visually hidden (a11y) ── */
+.vtx-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* ── Focus styles ── */
+:focus-visible {
+  outline: 2px solid var(--vtx-neon-primary, #00FF88);
+  outline-offset: 3px;
+  border-radius: 2px;
+}
+:focus:not(:focus-visible) {
+  outline: none;
+}
+
+/* ── Box sizing reset ── */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+/* ── Base reset ── */
+html {
+  font-size: 62.5%;
+  scroll-behavior: smooth;
+  -webkit-text-size-adjust: 100%;
+  height: 100%;
+}
+
+body {
+  min-height: 100%;
+  margin: 0;
+  padding: 0;
+  font-size: 1.6rem;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  font-family: var(--vtx-font-body-family, sans-serif);
+  font-style: var(--vtx-font-body-style, normal);
+  font-weight: var(--vtx-font-body-weight, 400);
+  background-color: var(--vtx-bg-base, #0A0A0F);
+  color: var(--vtx-text-primary, #EAEAF4);
+  transition:
+    background-color 0.4s cubic-bezier(0.4, 0, 0.2, 1),
+    color 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* ── Typography base ── */
+h1, h2, h3, h4, h5, h6 {
+  margin: 0;
+  font-family: var(--vtx-font-heading-family, sans-serif);
+  font-style: var(--vtx-font-heading-style, normal);
+  font-weight: var(--vtx-font-heading-weight, 700);
+  color: var(--vtx-text-primary, #EAEAF4);
+  line-height: 1.2;
+  letter-spacing: 0.02em;
+}
+
+p {
+  margin: 0;
+}
+
+a {
+  color: var(--vtx-neon-secondary, #00D4FF);
+  text-decoration: none;
+}
+a:hover {
+  text-decoration: underline;
+}
+
+img,
+video {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+
+button {
+  cursor: pointer;
+  border: none;
+  background: none;
+  padding: 0;
+  font: inherit;
+}
+
+input,
+textarea,
+select {
+  font: inherit;
+  color: inherit;
+}
+
+ul,
+ol {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* ── Layout utility ── */
+.vtx-page-width {
+  max-width: var(--vtx-page-width, 128rem);
+  margin-inline: auto;
+  padding-inline: 2rem;
+}
+
+@media screen and (min-width: 750px) {
+  .vtx-page-width {
+    padding-inline: 4rem;
+  }
+}
+
+@media screen and (min-width: 990px) {
+  .vtx-page-width {
+    padding-inline: 5.5rem;
+  }
+}
+
+/* ── Scanline overlay ── */
+.vtx-scanline {
+  position: fixed;
+  inset: 0;
+  background: repeating-linear-gradient(
+    0deg,
+    transparent,
+    transparent 2px,
+    rgba(0, 255, 136, 0.012) 2px,
+    rgba(0, 255, 136, 0.012) 4px
+  );
+  pointer-events: none;
+  z-index: 9998;
+}
+
+[data-vtx-theme="light"] .vtx-scanline {
+  display: none;
+}

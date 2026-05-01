@@ -1,0 +1,64 @@
+{%- comment -%}
+  image.liquid
+  Responsive lazy-loaded image with srcset.
+
+  Parameters:
+    image        (required) — Shopify image object
+    widths       (optional) — comma-separated widths for srcset. Default: "360,540,720,900,1080,1296,1512,1728,2048"
+    sizes        (optional) — sizes attribute string. Default: "100vw"
+    class        (optional) — CSS classes on <img>
+    wrapper_class(optional) — CSS classes on wrapping <div>
+    aspect_ratio (optional) — CSS aspect-ratio string e.g. "1/1", "4/3", "16/9"
+    loading      (optional) — "lazy" (default) or "eager"
+    fetchpriority(optional) — "auto" (default), "high", or "low"
+    alt          (optional) — overrides image.alt
+    max_width    (optional) — constrains largest srcset entry. Default: 2048
+{%- endcomment -%}
+
+{%- liquid
+  assign img_alt          = alt | default: image.alt | default: '' | escape
+  assign img_loading      = loading | default: 'lazy'
+  assign img_fetchpriority= fetchpriority | default: 'auto'
+  assign img_sizes        = sizes | default: '100vw'
+  assign img_widths       = widths | default: '360,540,720,900,1080,1296,1512,1728,2048'
+  assign img_max_width    = max_width | default: 2048
+  assign img_widths_arr   = img_widths | split: ','
+
+  assign img_width        = image.width  | at_most: img_max_width
+  assign img_height       = image.height | times: img_width | divided_by: image.width
+
+  if img_loading == 'eager'
+    assign img_fetchpriority = 'high'
+  endif
+-%}
+
+{%- if wrapper_class != blank or aspect_ratio != blank -%}
+  <div
+    {% if wrapper_class != blank %}class="{{ wrapper_class }}"{% endif %}
+    {% if aspect_ratio != blank %}style="aspect-ratio:{{ aspect_ratio }};overflow:hidden;"{% endif %}
+  >
+{%- endif -%}
+
+<img
+  src="{{ image | image_url: width: 720 }}"
+  srcset="
+    {%- for w in img_widths_arr -%}
+      {%- assign w_int = w | strip | plus: 0 -%}
+      {%- if w_int <= image.width -%}
+        {{ image | image_url: width: w_int }} {{ w_int }}w
+        {%- unless forloop.last -%},{%- endunless -%}
+      {%- endif -%}
+    {%- endfor -%}
+  "
+  sizes="{{ img_sizes }}"
+  width="{{ img_width }}"
+  height="{{ img_height }}"
+  alt="{{ img_alt }}"
+  loading="{{ img_loading }}"
+  fetchpriority="{{ img_fetchpriority }}"
+  {% if class != blank %}class="{{ class }}"{% endif %}
+>
+
+{%- if wrapper_class != blank or aspect_ratio != blank -%}
+  </div>
+{%- endif -%}

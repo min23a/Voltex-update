@@ -1,0 +1,38 @@
+{
+  "name": "Header",
+  "type": "header",
+  "sections": {
+    "notice-bar": {
+      "type": "notice-bar",
+      "blocks": {
+        "notice-1": {
+          "type": "announcement",
+          "settings": {
+            "text": "Free shipping on orders over $50",
+            "icon": "truck"
+          }
+        }
+      },
+      "block_order": ["notice-1", "notice-2"],
+      "settings": {
+        "color_scheme": "scheme-3",
+        "bar_height": 12,
+        "font_size": 13,
+        "rotation_speed": 4000
+      }
+    },
+    "site-header": {
+      "type": "site-header",
+      "settings": {
+        "logo_position": "left",
+        "menu": "main-menu",
+        "sticky_header": true,
+        "enable_search": true,
+        "show_account_link": true,
+        "header_height": 16,
+        "color_scheme": "scheme-1"
+      }
+    }
+  },
+  "order": ["notice-bar", "site-header"]
+}

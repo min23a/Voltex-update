@@ -1,0 +1,187 @@
+{%- comment -%}
+  main-404.liquid
+  Required by Shopify review: MUST have search bar + homepage link.
+  No Dawn classes.
+{%- endcomment -%}
+
+<section class="vtx-404 vtx-section" aria-labelledby="vtx-404-title">
+  <div class="vtx-container vtx-container--narrow">
+    <div class="vtx-404__inner vtx-reveal">
+
+      {%- comment -%} Glitch number ── {%- endcomment -%}
+      <div class="vtx-404__number" aria-hidden="true">
+        <span class="vtx-glitch" data-text="404">404</span>
+      </div>
+
+      <h1 id="vtx-404-title" class="vtx-h2 vtx-404__title">
+        {{ 'errors.404.title' | t }}
+      </h1>
+      <p class="vtx-body vtx-404__desc">
+        {{ 'errors.404.description' | t }}
+      </p>
+
+      {%- comment -%} ── Search form (review requirement) ── {%- endcomment -%}
+      <form
+        action="{{ routes.search_url }}"
+        method="get"
+        class="vtx-404__search"
+        role="search"
+        aria-label="{{ 'search.title' | t }}"
+      >
+        <input type="hidden" name="type" value="product,article,page">
+        <div class="vtx-404__search-row">
+          <div class="vtx-404__search-wrap">
+            <span class="vtx-404__search-icon" aria-hidden="true">
+              {%- render 'icon', name: 'search', size: 18 -%}
+            </span>
+            <input
+              type="search"
+              name="q"
+              class="vtx-field vtx-404__search-input"
+              placeholder="{{ 'errors.404.search_placeholder' | t }}"
+              aria-label="{{ 'search.search' | t }}"
+              autocomplete="off"
+            >
+          </div>
+          <button type="submit" class="vtx-btn vtx-btn--primary">
+            {{ 'search.search' | t }}
+          </button>
+        </div>
+      </form>
+
+      {%- comment -%} ── Homepage link (review requirement) ── {%- endcomment -%}
+      <a href="{{ routes.root_url }}" class="vtx-btn vtx-btn--outline vtx-404__home-btn">
+        {%- render 'icon', name: 'arrow-left', size: 16 -%}
+        {{ 'errors.404.back_home' | t }}
+      </a>
+
+      {%- comment -%} Optional featured collections ── {%- endcomment -%}
+      {%- if section.settings.show_collections and section.settings.collection_1 != blank -%}
+        <div class="vtx-404__suggestions">
+          <p class="vtx-eyebrow">Browse collections</p>
+          <div class="vtx-404__collections">
+            {%- for i in (1..3) -%}
+              {%- assign coll_key = 'collection_' | append: i -%}
+              {%- assign coll = section.settings[coll_key] -%}
+              {%- if coll != blank -%}
+                {%- assign coll_obj = collections[coll] -%}
+                {%- if coll_obj != blank -%}
+                  <a href="{{ coll_obj.url }}" class="vtx-404__collection-pill">
+                    {{ coll_obj.title | escape }}
+                  </a>
+                {%- endif -%}
+              {%- endif -%}
+            {%- endfor -%}
+          </div>
+        </div>
+      {%- endif -%}
+
+    </div>
+  </div>
+</section>
+
+{%- style -%}
+  .vtx-404 {
+    min-height: 70vh;
+    display: flex;
+    align-items: center;
+  }
+  .vtx-404__inner {
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2.4rem;
+    padding-block: 4rem;
+  }
+  .vtx-404__number {
+    font-family: var(--vtx-font-heading-family);
+    font-size: clamp(8rem, 20vw, 16rem);
+    font-weight: 800;
+    line-height: 1;
+    color: var(--vtx-neon-primary);
+    letter-spacing: -0.02em;
+    text-shadow: 0 0 40px rgba(0,255,136,0.3), 0 0 80px rgba(0,255,136,0.1);
+  }
+  .vtx-404__title { color: var(--vtx-text-primary); }
+  .vtx-404__desc  { color: var(--vtx-text-secondary); max-width: 40rem; }
+
+  /* Search */
+  .vtx-404__search { width: 100%; max-width: 54rem; }
+  .vtx-404__search-row {
+    display: flex;
+    gap: 1rem;
+    align-items: stretch;
+    flex-wrap: wrap;
+  }
+  .vtx-404__search-wrap { position: relative; flex: 1; min-width: 22rem; }
+  .vtx-404__search-icon {
+    position: absolute;
+    left: 1.2rem;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--vtx-text-muted);
+    display: flex;
+    pointer-events: none;
+  }
+  .vtx-404__search-input {
+    width: 100%;
+    padding-left: 4rem;
+  }
+  .vtx-404__home-btn { gap: 0.6rem; }
+
+  /* Suggestion collections */
+  .vtx-404__suggestions { display: flex; flex-direction: column; align-items: center; gap: 1.2rem; }
+  .vtx-404__collections { display: flex; flex-wrap: wrap; gap: 0.8rem; justify-content: center; }
+  .vtx-404__collection-pill {
+    display: inline-flex;
+    padding: 0.6rem 1.4rem;
+    font-size: 1.3rem;
+    font-weight: 600;
+    color: var(--vtx-text-secondary);
+    background: var(--vtx-bg-elevated);
+    border: 1px solid var(--vtx-border-subtle);
+    border-radius: 9999px;
+    text-decoration: none;
+    transition: color 0.15s, border-color 0.15s;
+  }
+  .vtx-404__collection-pill:hover {
+    color: var(--vtx-neon-primary);
+    border-color: var(--vtx-border-default);
+  }
+{%- endstyle -%}
+
+{% schema %}
+{
+  "name": "404 page",
+  "settings": [
+    {
+      "type": "checkbox",
+      "id": "show_collections",
+      "label": "Show collection suggestions",
+      "default": true
+    },
+    {
+      "type": "collection",
+      "id": "collection_1",
+      "label": "Collection 1"
+    },
+    {
+      "type": "collection",
+      "id": "collection_2",
+      "label": "Collection 2"
+    },
+    {
+      "type": "collection",
+      "id": "collection_3",
+      "label": "Collection 3"
+    },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Color scheme",
+      "default": "scheme-1"
+    }
+  ]
+}
+{% endschema %}

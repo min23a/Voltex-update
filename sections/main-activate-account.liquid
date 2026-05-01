@@ -1,0 +1,107 @@
+<section class="vtx-customer vtx-section" data-section-id="{{ section.id }}">
+  <div class="vtx-container vtx-container--narrow">
+    <div class="vtx-customer__card vtx-reveal">
+      <h1 class="vtx-h3">{{ 'customer.activate_account.title' | t }}</h1>
+      <p class="vtx-body-sm" style="color:var(--vtx-text-muted);">{{ 'customer.activate_account.subtext' | t }}</p>
+      {%- form 'activate_customer_password' -%}
+        <div class="vtx-field-group">
+          <label class="vtx-label" for="vtx-act-pw">{{ 'customer.activate_account.password' | t }}</label><input
+            id="vtx-act-pw"
+            type="password"
+            name="customer[password]"
+            class="vtx-field"
+            autocomplete="new-password"
+            required></div>
+        <div class="vtx-field-group">
+          <label class="vtx-label" for="vtx-act-pw2">{{ 'customer.activate_account.password_confirm' | t }}</label><input
+            id="vtx-act-pw2"
+            type="password"
+            name="customer[password_confirmation]"
+            class="vtx-field"
+            autocomplete="new-password"
+            required></div>
+        <button type="submit" class="vtx-btn vtx-btn--primary vtx-customer__submit">{{ 'customer.activate_account.submit' | t }}</button>
+      {%- endform -%}
+    </div>
+  </div>
+</section>
+{%- style -%}
+  .vtx-customer__card {
+    max-width: 46rem;
+    margin-inline: auto;
+    background: var(--vtx-bg-card);
+    border: 1px solid var(--vtx-border-subtle);
+    border-radius: 1.6rem;
+    padding: 3.2rem;
+    display: flex;
+    flex-direction: column;
+    gap: 1.8rem;
+  }
+  .vtx-customer__errors {
+    color: #FF2D78;
+    font-size: 1.4rem;
+    padding: 1rem 1.4rem;
+    background: rgba(255, 45, 120, 0.08);
+    border: 1px solid rgba(255, 45, 120, 0.28);
+    border-radius: 0.8rem;
+  }
+  .vtx-customer__success {
+    color: var(--vtx-neon-primary);
+    font-size: 1.4rem;
+    padding: 1rem 1.4rem;
+    background: rgba(0, 255, 136, .07);
+    border: 1px solid rgba(0, 255, 136, .2);
+    border-radius: 0.8rem;
+  }
+  .vtx-customer__submit {
+    width: 100%;
+    justify-content: center;
+  }
+  .vtx-customer__alt-link {
+    font-size: 1.4rem;
+    color: var(--vtx-text-muted);
+    text-align: center;
+  }
+  .vtx-customer__alt-link a {
+    color: var(--vtx-neon-secondary);
+  }
+  .vtx-customer__table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 1.4rem;
+  }
+  .vtx-customer__table th {
+    text-align: left;
+    padding: 0.8rem 1rem;
+    font-size: 1.1rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--vtx-text-muted);
+    border-bottom: 1px solid var(--vtx-border-subtle);
+  }
+  .vtx-customer__table td {
+    padding: 1.2rem 1rem;
+    border-bottom: 1px solid var(--vtx-border-subtle);
+    color: var(--vtx-text-secondary);
+  }
+  .vtx-customer__table tr:last-child td {
+    border-bottom: none;
+  }
+  .vtx-customer__table a {
+    color: var(--vtx-neon-secondary);
+  }
+{%- endstyle -%}
+{% schema %}
+  {
+    "name": "Activate account",
+    "settings": [
+      {
+        "type": "color_scheme",
+        "id": "color_scheme",
+        "label": "Color scheme",
+        "default": "scheme-1"
+      }
+    ]
+  }
+{% endschema %}

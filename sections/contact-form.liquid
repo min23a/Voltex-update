@@ -1,0 +1,186 @@
+{%- comment -%}
+  contact-form.liquid
+  Uses Shopify's native contact form. No third-party scripts.
+{%- endcomment -%}
+
+<section
+  class="vtx-contact vtx-section color-{{ section.settings.color_scheme }}"
+  data-section-id="{{ section.id }}"
+>
+  <div class="vtx-container vtx-container--narrow">
+
+    <div class="vtx-contact__header vtx-reveal">
+      {%- if section.settings.eyebrow != blank -%}
+        <p class="vtx-eyebrow">{{ section.settings.eyebrow | escape }}</p>
+      {%- endif -%}
+      {%- if section.settings.heading != blank -%}
+        <h2 class="vtx-h2">{{ section.settings.heading | escape }}</h2>
+      {%- endif -%}
+      {%- if section.settings.description != blank -%}
+        <p class="vtx-body" style="color:var(--vtx-text-muted);margin-top:0.8rem;">{{ section.settings.description | escape }}</p>
+      {%- endif -%}
+    </div>
+
+    {%- form 'contact', id: 'vtx-contact-form' -%}
+      {%- if form.posted_successfully? -%}
+        <div class="vtx-contact__success" role="alert">
+          {%- render 'icon', name: 'check', size: 24 -%}
+          <p>{{ 'sections.contact.submit' | t }}</p>
+        </div>
+      {%- else -%}
+        {%- if form.errors -%}
+          <div class="vtx-contact__errors" role="alert" aria-live="assertive">
+            {%- for field in form.errors -%}
+              <p>{{ field | capitalize }}: {{ form.errors.messages[field] }}</p>
+            {%- endfor -%}
+          </div>
+        {%- endif -%}
+
+        <div class="vtx-contact__form vtx-reveal vtx-reveal--delay-1">
+          <div class="vtx-contact__row vtx-contact__row--2">
+            <div class="vtx-field-group">
+              <label class="vtx-label" for="vtx-contact-name">{{ 'sections.contact.name' | t }}</label>
+              <input
+                id="vtx-contact-name"
+                type="text"
+                name="contact[name]"
+                class="vtx-field"
+                value="{% if form.name %}{{ form.name }}{% elsif customer %}{{ customer.name }}{% endif %}"
+                autocomplete="name"
+                required
+                aria-required="true"
+              >
+            </div>
+            <div class="vtx-field-group">
+              <label class="vtx-label" for="vtx-contact-email">{{ 'sections.contact.email' | t }}</label>
+              <input
+                id="vtx-contact-email"
+                type="email"
+                name="contact[email]"
+                class="vtx-field"
+                value="{% if form.email %}{{ form.email }}{% elsif customer %}{{ customer.email }}{% endif %}"
+                autocomplete="email"
+                required
+                aria-required="true"
+              >
+            </div>
+          </div>
+
+          {%- if section.settings.show_phone -%}
+            <div class="vtx-field-group">
+              <label class="vtx-label" for="vtx-contact-phone">{{ 'sections.contact.phone' | t }}</label>
+              <input
+                id="vtx-contact-phone"
+                type="tel"
+                name="contact[phone]"
+                class="vtx-field"
+                value="{{ form.phone }}"
+                autocomplete="tel"
+              >
+            </div>
+          {%- endif -%}
+
+          <div class="vtx-field-group">
+            <label class="vtx-label" for="vtx-contact-subject">{{ 'sections.contact.subject' | t }}</label>
+            <input
+              id="vtx-contact-subject"
+              type="text"
+              name="contact[subject]"
+              class="vtx-field"
+              value="{{ form.subject }}"
+            >
+          </div>
+
+          <div class="vtx-field-group">
+            <label class="vtx-label" for="vtx-contact-message">{{ 'sections.contact.message' | t }}</label>
+            <textarea
+              id="vtx-contact-message"
+              name="contact[body]"
+              class="vtx-field vtx-contact__textarea"
+              rows="6"
+              required
+              aria-required="true"
+            >{{ form.body }}</textarea>
+          </div>
+
+          <button type="submit" class="vtx-btn vtx-btn--primary vtx-contact__submit">
+            {%- render 'icon', name: 'arrow-right', size: 16 -%}
+            {{ 'sections.contact.submit' | t }}
+          </button>
+        </div>
+      {%- endif -%}
+    {%- endform -%}
+
+  </div>
+</section>
+
+{%- style -%}
+  .vtx-contact__header { text-align: center; margin-bottom: 4rem; }
+  .vtx-contact__form { display: flex; flex-direction: column; gap: 1.6rem; }
+  .vtx-contact__row { display: grid; gap: 1.6rem; }
+  .vtx-contact__row--2 { grid-template-columns: 1fr 1fr; }
+  @media screen and (max-width: 749px) { .vtx-contact__row--2 { grid-template-columns: 1fr; } }
+  .vtx-contact__textarea { min-height: 14rem; resize: vertical; }
+  .vtx-contact__submit { align-self: flex-start; gap: 0.6rem; }
+  .vtx-contact__success {
+    display: flex; align-items: center; gap: 1.2rem;
+    padding: 1.6rem 2rem;
+    background: rgba(0,255,136,0.08);
+    border: 1px solid rgba(0,255,136,0.28);
+    border-radius: 1rem;
+    color: var(--vtx-neon-primary);
+    font-size: 1.5rem; font-weight: 600;
+  }
+  .vtx-contact__errors {
+    padding: 1.2rem 1.6rem;
+    background: rgba(255,45,120,0.08);
+    border: 1px solid rgba(255,45,120,0.28);
+    border-radius: 0.8rem;
+    color: #FF2D78;
+    font-size: 1.4rem;
+    margin-bottom: 1.6rem;
+  }
+{%- endstyle -%}
+
+{% schema %}
+{
+  "name": "Contact form",
+  "class": "vtx-section-contact",
+  "settings": [
+    {
+      "type": "text",
+      "id": "eyebrow",
+      "label": "Eyebrow text"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Contact us"
+    },
+    {
+      "type": "text",
+      "id": "description",
+      "label": "Description"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_phone",
+      "label": "Show phone field",
+      "default": false
+    },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Color scheme",
+      "default": "scheme-1"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Contact form",
+      "settings": { "heading": "Contact us" }
+    }
+  ]
+}
+{% endschema %}

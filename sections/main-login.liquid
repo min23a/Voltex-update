@@ -1,0 +1,89 @@
+{%- comment -%} main-login.liquid — Customer login page {%- endcomment -%}
+
+<section class="vtx-customer vtx-section" data-section-id="{{ section.id }}">
+  <div class="vtx-container vtx-container--narrow">
+    <div class="vtx-customer__card vtx-reveal">
+      <h1 class="vtx-h3 vtx-customer__title">{{ 'customer.login.title' | t }}</h1>
+
+      {%- form 'customer_login', id: 'vtx-login-form' -%}
+        {%- if form.errors -%}
+          <div class="vtx-customer__errors" role="alert">{{ form.errors | default_errors }}</div>
+        {%- endif -%}
+        <div class="vtx-field-group">
+          <label class="vtx-label" for="vtx-login-email">{{ 'customer.login.email' | t }}</label>
+          <input id="vtx-login-email" type="email" name="customer[email]" class="vtx-field" autocomplete="email" required>
+        </div>
+        <div class="vtx-field-group">
+          <label class="vtx-label" for="vtx-login-password">{{ 'customer.login.password' | t }}</label>
+          <input id="vtx-login-password" type="password" name="customer[password]" class="vtx-field" autocomplete="current-password" required>
+        </div>
+        <a href="#vtx-recover" class="vtx-customer__forgot" data-vtx-show-recover>{{ 'customer.login.forgot_password' | t }}</a>
+        <button type="submit" class="vtx-btn vtx-btn--primary vtx-customer__submit">{{ 'customer.login.submit' | t }}</button>
+      {%- endform -%}
+
+      <p class="vtx-customer__alt-link">
+        {{ 'customer.login.no_account' | t }}
+        <a href="{{ routes.account_register_url }}">{{ 'customer.login.create_account' | t }}</a>
+      </p>
+
+      <div id="vtx-recover" class="vtx-customer__recover" hidden>
+        <h2 class="vtx-h4">{{ 'customer.recover_password.title' | t }}</h2>
+        <p class="vtx-body-sm" style="color:var(--vtx-text-muted);">{{ 'customer.recover_password.subtext' | t }}</p>
+        {%- form 'recover_customer_password' -%}
+          {%- if form.posted_successfully? -%}
+            <p class="vtx-customer__success" role="status">{{ 'customer.recover_password.success_html' | t: email: form.email }}</p>
+          {%- else -%}
+            <div class="vtx-field-group">
+              <label class="vtx-label" for="vtx-recover-email">{{ 'customer.recover_password.email' | t }}</label>
+              <input id="vtx-recover-email" type="email" name="email" class="vtx-field" autocomplete="email" required>
+            </div>
+            <div class="vtx-customer__recover-actions">
+              <button type="submit" class="vtx-btn vtx-btn--primary">{{ 'customer.recover_password.submit' | t }}</button>
+              <button type="button" class="vtx-btn vtx-btn--ghost" data-vtx-hide-recover>{{ 'customer.recover_password.cancel' | t }}</button>
+            </div>
+          {%- endif -%}
+        {%- endform -%}
+      </div>
+    </div>
+  </div>
+</section>
+
+{%- style -%}
+  .vtx-customer__card {
+    max-width: 46rem; margin-inline: auto;
+    background: var(--vtx-bg-card); border: 1px solid var(--vtx-border-subtle);
+    border-radius: 1.6rem; padding: 3.2rem;
+    display: flex; flex-direction: column; gap: 1.8rem;
+  }
+  .vtx-customer__title  { color: var(--vtx-text-primary); }
+  .vtx-customer__errors {
+    color: #FF2D78; font-size: 1.4rem;
+    padding: 1rem 1.4rem; background: rgba(255,45,120,0.08);
+    border: 1px solid rgba(255,45,120,0.28); border-radius: 0.8rem;
+  }
+  .vtx-customer__success {
+    color: var(--vtx-neon-primary); font-size: 1.4rem;
+    padding: 1rem 1.4rem; background: rgba(0,255,136,0.07);
+    border: 1px solid rgba(0,255,136,0.2); border-radius: 0.8rem;
+  }
+  .vtx-customer__submit  { width: 100%; justify-content: center; }
+  .vtx-customer__forgot  { font-size: 1.3rem; color: var(--vtx-neon-secondary); text-decoration: none; align-self: flex-end; margin-top: -0.8rem; }
+  .vtx-customer__alt-link{ font-size: 1.4rem; color: var(--vtx-text-muted); text-align: center; }
+  .vtx-customer__alt-link a { color: var(--vtx-neon-secondary); }
+  .vtx-customer__recover { border-top: 1px solid var(--vtx-border-subtle); padding-top: 1.6rem; display: flex; flex-direction: column; gap: 1.2rem; }
+  .vtx-customer__recover-actions { display: flex; gap: 1rem; flex-wrap: wrap; }
+{%- endstyle -%}
+
+<script>
+(function(){
+  var showBtn  = document.querySelector('[data-vtx-show-recover]');
+  var hideBtn  = document.querySelector('[data-vtx-hide-recover]');
+  var recoverEl= document.getElementById('vtx-recover');
+  if (showBtn && recoverEl) { showBtn.addEventListener('click', function(e){ e.preventDefault(); recoverEl.hidden = false; }); }
+  if (hideBtn && recoverEl) { hideBtn.addEventListener('click', function(){ recoverEl.hidden = true; }); }
+})();
+</script>
+
+{% schema %}
+{ "name": "Customer login", "settings": [{"type":"color_scheme","id":"color_scheme","label":"Color scheme","default":"scheme-1"}] }
+{% endschema %}

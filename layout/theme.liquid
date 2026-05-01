@@ -1,0 +1,302 @@
+<!doctype html>
+<html
+  class="no-js"
+  lang="{{ request.locale.iso_code }}"
+  dir="{% if request.locale.iso_code == 'ar' or request.locale.iso_code == 'he' or request.locale.iso_code == 'fa' or request.locale.iso_code == 'ur' %}rtl{% else %}ltr{% endif %}"
+>
+  <head>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="{{ settings.dark_bg_base | default: '#0A0A0F' }}">
+
+    {%- comment -%} ── Canonical + hreflang ── {%- endcomment -%}
+    <link rel="canonical" href="{{ canonical_url }}">
+    {%- if localization.available_countries.size > 1 or localization.available_languages.size > 1 -%}
+      {%- for country in localization.available_countries -%}
+        {%- for language in country.available_languages -%}
+          {%- assign hreflang_code = language.iso_code | downcase | append: '-' | append: country.iso_code -%}
+          <link rel="alternate" hreflang="{{ hreflang_code }}" href="{{ canonical_url }}">
+        {%- endfor -%}
+      {%- endfor -%}
+      <link rel="alternate" hreflang="x-default" href="{{ canonical_url }}">
+    {%- endif -%}
+
+    {%- comment -%} ── Favicon ── {%- endcomment -%}
+    {%- if settings.favicon != blank -%}
+      <link rel="icon" type="image/png" href="{{ settings.favicon | image_url: width: 32, height: 32 }}">
+    {%- endif -%}
+
+    {%- comment -%} ── Font preconnect + preload ── {%- endcomment -%}
+    {%- unless settings.type_header_font.system? and settings.type_body_font.system? -%}
+      <link rel="preconnect" href="https://fonts.shopifycdn.com" crossorigin>
+    {%- endunless -%}
+    {%- unless settings.type_body_font.system? -%}
+      <link rel="preload" as="font" href="{{ settings.type_body_font | font_url }}" type="font/woff2" crossorigin>
+    {%- endunless -%}
+    {%- unless settings.type_header_font.system? -%}
+      <link rel="preload" as="font" href="{{ settings.type_header_font | font_url }}" type="font/woff2" crossorigin>
+    {%- endunless -%}
+
+    {%- comment -%} ── Page title ── {%- endcomment -%}
+    <title>
+      {{ page_title }}
+      {%- if current_tags %} — {{ current_tags | join: ', ' }}{% endif -%}
+      {%- if current_page != 1 %} — Page {{ current_page }}{% endif -%}
+      {%- unless page_title contains shop.name %} — {{ shop.name }}{% endunless -%}
+    </title>
+
+    {%- if page_description -%}
+      <meta name="description" content="{{ page_description | escape }}">
+    {%- endif -%}
+
+    {%- comment -%} ── SEO meta ── {%- endcomment -%}
+    <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
+
+    {%- comment -%} ── Open Graph + social meta ── {%- endcomment -%}
+    {%- render 'social-meta' -%}
+
+    {%- comment -%}
+      ── FOUC prevention — inline script runs before CSS ──
+      Must be inline (not deferred) to set data-vtx-theme before paint.
+      Reads localStorage first, then system preference, then theme default.
+    {%- endcomment -%}
+    <script>
+      (function(){
+        var s, t;
+        try { s = localStorage.getItem('vtx-theme'); } catch(e){}
+        if (s === 'dark' || s === 'light') { t = s; }
+        else if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) { t = 'dark'; }
+        else { t = {{ settings.voltex_dark_default | json }} ? 'dark' : 'light'; }
+        document.documentElement.setAttribute('data-vtx-theme', t);
+        document.documentElement.classList.remove('no-js');
+        document.documentElement.classList.add('js');
+      })();
+    </script>
+
+    {%- comment -%}
+      ── critical.css — ONLY sync CSS in <head> ──
+      Contains: tokens injection target · reset · skip link · body base
+    {%- endcomment -%}
+    {{ 'critical.css' | asset_url | stylesheet_tag }}
+
+    {%- comment -%}
+      ── CSS token injection ──
+      Injects merchant-configured colour values into CSS custom properties.
+      Dark palette on :root (default). Light palette on [data-vtx-theme="light"].
+      Uses vtx- prefix to avoid any Dawn variable naming.
+    {%- endcomment -%}
+    {%- style -%}
+      :root {
+        /* ── Font vars from Shopify font picker ── */
+        --vtx-font-body-family:    {{ settings.type_body_font.family }}, {{ settings.type_body_font.fallback_families }};
+        --vtx-font-body-style:     {{ settings.type_body_font.style }};
+        --vtx-font-body-weight:    {{ settings.type_body_font.weight }};
+        --vtx-font-heading-family: {{ settings.type_header_font.family }}, {{ settings.type_header_font.fallback_families }};
+        --vtx-font-heading-style:  {{ settings.type_header_font.style }};
+        --vtx-font-heading-weight: {{ settings.type_header_font.weight }};
+
+        /* ── Layout tokens ── */
+        --vtx-page-width:          {{ settings.page_width }}px;
+        --vtx-section-spacing:     {{ settings.spacing_sections }}px;
+        --vtx-grid-gap-h:          {{ settings.spacing_grid_horizontal }}px;
+        --vtx-grid-gap-v:          {{ settings.spacing_grid_vertical }}px;
+        --vtx-grid-gap:            {{ settings.spacing_grid_vertical }}px {{ settings.spacing_grid_horizontal }}px;
+
+        /* ── Component tokens ── */
+        --vtx-btn-radius:          {{ settings.buttons_radius }}px;
+        --vtx-input-radius:        {{ settings.inputs_radius }}px;
+        --vtx-card-radius:         {{ settings.card_corner_radius }}px;
+        --vtx-media-radius:        {{ settings.media_radius }}px;
+        --vtx-badge-radius:        {{ settings.badge_corner_radius }}px;
+        --vtx-popup-radius:        {{ settings.popup_corner_radius }}px;
+
+        /* ── Dark mode palette (default) ── */
+        --vtx-bg-base:         {{ settings.dark_bg_base      | default: '#0A0A0F' }};
+        --vtx-bg-surface:      {{ settings.dark_bg_surface   | default: '#0F0F18' }};
+        --vtx-bg-card:         {{ settings.dark_bg_card      | default: '#13131E' }};
+        --vtx-bg-elevated:     {{ settings.dark_bg_elevated  | default: '#1A1A2A' }};
+        --vtx-bg-glass:        rgba(
+          {{ settings.dark_bg_surface | default: '#0F0F18' | color_extract: 'red' }},
+          {{ settings.dark_bg_surface | default: '#0F0F18' | color_extract: 'green' }},
+          {{ settings.dark_bg_surface | default: '#0F0F18' | color_extract: 'blue' }},
+          0.78
+        );
+        --vtx-text-primary:    {{ settings.dark_text_primary   | default: '#EAEAF4' }};
+        --vtx-text-secondary:  {{ settings.dark_text_secondary | default: '#A0A0C0' }};
+        --vtx-text-muted:      {{ settings.dark_text_muted     | default: '#5A5A7A' }};
+        --vtx-neon-primary:    {{ settings.dark_neon_primary   | default: '#00FF88' }};
+        --vtx-neon-secondary:  {{ settings.dark_neon_secondary | default: '#00D4FF' }};
+        --vtx-border-subtle:   rgba(
+          {{ settings.dark_border_default | default: '#00FF88' | color_extract: 'red' }},
+          {{ settings.dark_border_default | default: '#00FF88' | color_extract: 'green' }},
+          {{ settings.dark_border_default | default: '#00FF88' | color_extract: 'blue' }},
+          0.12
+        );
+        --vtx-border-default:  rgba(
+          {{ settings.dark_border_default | default: '#00FF88' | color_extract: 'red' }},
+          {{ settings.dark_border_default | default: '#00FF88' | color_extract: 'green' }},
+          {{ settings.dark_border_default | default: '#00FF88' | color_extract: 'blue' }},
+          0.26
+        );
+        --vtx-border-strong:   rgba(
+          {{ settings.dark_border_default | default: '#00FF88' | color_extract: 'red' }},
+          {{ settings.dark_border_default | default: '#00FF88' | color_extract: 'green' }},
+          {{ settings.dark_border_default | default: '#00FF88' | color_extract: 'blue' }},
+          0.55
+        );
+        --vtx-gradient-button: linear-gradient(135deg,
+          {{ settings.dark_neon_primary  | default: '#00FF88' }} 0%,
+          {{ settings.dark_neon_secondary| default: '#00D4FF' }} 100%
+        );
+        --vtx-gradient-neon:   linear-gradient(90deg,
+          {{ settings.dark_neon_primary  | default: '#00FF88' }} 0%,
+          {{ settings.dark_neon_secondary| default: '#00D4FF' }} 100%
+        );
+        --vtx-gradient-hero:   linear-gradient(135deg,
+          {{ settings.dark_bg_base      | default: '#0A0A0F' }} 0%,
+          {{ settings.dark_bg_elevated  | default: '#1A1A2A' }} 50%,
+          {{ settings.dark_bg_base      | default: '#0A0A0F' }} 100%
+        );
+        --vtx-gradient-card:   linear-gradient(145deg,
+          {{ settings.dark_bg_card      | default: '#13131E' }} 0%,
+          {{ settings.dark_bg_elevated  | default: '#1A1A2A' }} 100%
+        );
+      }
+
+      /* ── Light mode palette ── */
+      [data-vtx-theme="light"] {
+        --vtx-bg-base:         {{ settings.light_bg_base      | default: '#F0F2F7' }};
+        --vtx-bg-surface:      {{ settings.light_bg_surface   | default: '#F8F9FC' }};
+        --vtx-bg-card:         {{ settings.light_bg_card      | default: '#FFFFFF' }};
+        --vtx-bg-elevated:     {{ settings.light_bg_elevated  | default: '#EAEDF5' }};
+        --vtx-bg-glass:        rgba(
+          {{ settings.light_bg_surface | default: '#F8F9FC' | color_extract: 'red' }},
+          {{ settings.light_bg_surface | default: '#F8F9FC' | color_extract: 'green' }},
+          {{ settings.light_bg_surface | default: '#F8F9FC' | color_extract: 'blue' }},
+          0.92
+        );
+        --vtx-text-primary:    {{ settings.light_text_primary   | default: '#0D0D1A' }};
+        --vtx-text-secondary:  {{ settings.light_text_secondary | default: '#2E2E4A' }};
+        --vtx-text-muted:      {{ settings.light_text_muted     | default: '#6B6B8A' }};
+        --vtx-neon-primary:    {{ settings.light_neon_primary   | default: '#007A42' }};
+        --vtx-neon-secondary:  {{ settings.light_neon_secondary | default: '#005FA3' }};
+        --vtx-border-subtle:   rgba(
+          {{ settings.light_border_default | default: '#1E1E50' | color_extract: 'red' }},
+          {{ settings.light_border_default | default: '#1E1E50' | color_extract: 'green' }},
+          {{ settings.light_border_default | default: '#1E1E50' | color_extract: 'blue' }},
+          0.10
+        );
+        --vtx-border-default:  rgba(
+          {{ settings.light_border_default | default: '#1E1E50' | color_extract: 'red' }},
+          {{ settings.light_border_default | default: '#1E1E50' | color_extract: 'green' }},
+          {{ settings.light_border_default | default: '#1E1E50' | color_extract: 'blue' }},
+          0.18
+        );
+        --vtx-border-strong:   rgba(
+          {{ settings.light_border_default | default: '#1E1E50' | color_extract: 'red' }},
+          {{ settings.light_border_default | default: '#1E1E50' | color_extract: 'green' }},
+          {{ settings.light_border_default | default: '#1E1E50' | color_extract: 'blue' }},
+          0.35
+        );
+        --vtx-gradient-button: linear-gradient(135deg,
+          {{ settings.light_neon_primary  | default: '#007A42' }} 0%,
+          {{ settings.light_neon_secondary| default: '#005FA3' }} 100%
+        );
+        --vtx-gradient-neon:   linear-gradient(90deg,
+          {{ settings.light_neon_primary  | default: '#007A42' }} 0%,
+          {{ settings.light_neon_secondary| default: '#005FA3' }} 100%
+        );
+        --vtx-gradient-hero:   linear-gradient(135deg,
+          {{ settings.light_bg_base      | default: '#F0F2F7' }} 0%,
+          {{ settings.light_bg_surface   | default: '#F8F9FC' }} 50%,
+          {{ settings.light_bg_base      | default: '#F0F2F7' }} 100%
+        );
+        --vtx-gradient-card:   linear-gradient(145deg,
+          {{ settings.light_bg_card      | default: '#FFFFFF' }} 0%,
+          {{ settings.light_bg_surface   | default: '#F8F9FC' }} 100%
+        );
+      }
+
+      /* ── Font face declarations ── */
+      {{ settings.type_body_font   | font_face: font_display: 'swap' }}
+      {{ settings.type_header_font | font_face: font_display: 'swap' }}
+      {%- if settings.type_header_font.variants.size > 0 -%}
+        {%- assign header_bold = settings.type_header_font | font_modify: 'weight', 'bolder' -%}
+        {%- if header_bold -%}{{ header_bold | font_face: font_display: 'swap' }}{%- endif -%}
+        {%- assign header_italic = settings.type_header_font | font_modify: 'style', 'italic' -%}
+        {%- if header_italic -%}{{ header_italic | font_face: font_display: 'swap' }}{%- endif -%}
+      {%- endif -%}
+    {%- endstyle -%}
+
+    {%- comment -%} ── Shopify head content (scripts, app injections) ── {%- endcomment -%}
+    {{ content_for_header }}
+
+    {%- comment -%}
+      ── runtime.js — deferred, only JS reference in layout head ──
+      VtxBus · VtxCart · VtxDom · VtxSection · VtxA11y · scroll reveal
+    {%- endcomment -%}
+    <script src="{{ 'runtime.js' | asset_url }}" defer="defer"></script>
+    <script src="{{ 'scheme-toggle.js' | asset_url }}" defer="defer"></script>
+
+    {%- comment -%} ── Voltex design system CSS (preloaded, async) ── {%- endcomment -%}
+    <link
+      rel="preload"
+      href="{{ 'voltex-design-system.css' | asset_url }}"
+      as="style"
+      fetchpriority="high"
+      onload="this.onload=null;this.rel='stylesheet'"
+    >
+    <noscript>{{ 'voltex-design-system.css' | asset_url | stylesheet_tag }}</noscript>
+
+    {%- comment -%} ── Structured data (JSON-LD) ── {%- endcomment -%}
+    {%- render 'structured-data' -%}
+
+    {%- comment -%} ── VtxTheme config for JS access ── {%- endcomment -%}
+    <script>
+      window.VtxTheme = {
+        moneyFormat:      {{ shop.money_format | json }},
+        shopCurrency:     {{ shop.currency | json }},
+        shopName:         {{ shop.name | json }},
+        routeCart:        {{ routes.cart_url | json }},
+        routeRoot:        {{ routes.root_url | json }},
+        routeSearch:      {{ routes.search_url | json }},
+        cartType:         {{ settings.cart_type | json }},
+        predictiveSearch: {{ settings.predictive_search_enabled | json }},
+        currencyCode:     {{ settings.currency_code_enabled | json }}
+      };
+    </script>
+  </head>
+
+  <body id="vtx-body">
+    {%- comment -%} ── Accessibility skip link ── {%- endcomment -%}
+    <a href="#vtx-main" class="vtx-skip-link">{{ 'accessibility.skip_to_content' | t }}</a>
+
+    {%- comment -%} ── Scanline overlay (dark mode only) ── {%- endcomment -%}
+    {%- if settings.voltex_scanlines -%}
+      <div class="vtx-scanline" aria-hidden="true"></div>
+    {%- endif -%}
+
+    {%- comment -%} ── Accessibility live region ── {%- endcomment -%}
+    <div id="vtx-a11y-region" aria-live="polite" aria-atomic="true" class="vtx-sr-only"></div>
+
+    {%- comment -%} ── Header section group ── {%- endcomment -%}
+    {%- sections 'header-group' -%}
+
+    {%- comment -%} ── Cart tray (global, loaded once) ── {%- endcomment -%}
+    {%- section 'cart-tray' -%}
+
+    {%- comment -%} ── Main content ── {%- endcomment -%}
+    <main id="vtx-main" role="main" tabindex="-1">
+      {{ content_for_layout }}
+    </main>
+
+    {%- comment -%} ── Footer section group ── {%- endcomment -%}
+    {%- sections 'footer-group' -%}
+
+    {%- comment -%} ── Payment type icons data (for footer) ── {%- endcomment -%}
+    <script>
+      window.VtxPaymentIcons = {{ shop.enabled_payment_types | payment_type_svg_tag | json }};
+    </script>
+  </body>
+</html>

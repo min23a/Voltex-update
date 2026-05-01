@@ -1,0 +1,263 @@
+{%- comment -%}
+  countdown-timer.liquid
+  Date-based countdown to a specific end date/time.
+  REVIEW COMPLIANCE: No fake urgency, no stock manipulation,
+  no "only X left" language tied to countdown.
+  Timer simply counts down to the configured date.
+  When expired it hides or shows a custom message.
+{%- endcomment -%}
+
+{%- if section.settings.end_date != blank -%}
+<section
+  class="vtx-countdown vtx-section color-{{ section.settings.color_scheme }}"
+  data-section-id="{{ section.id }}"
+  aria-label="{{ section.settings.heading | default: 'Countdown timer' | escape }}"
+>
+  <div class="vtx-container vtx-container--narrow">
+    <div class="vtx-countdown__inner vtx-reveal">
+
+      {%- if section.settings.eyebrow != blank -%}
+        <p class="vtx-eyebrow">{{ section.settings.eyebrow | escape }}</p>
+      {%- endif -%}
+
+      {%- if section.settings.heading != blank -%}
+        <h2 class="vtx-h2 vtx-countdown__heading">{{ section.settings.heading | escape }}</h2>
+      {%- endif -%}
+
+      {%- if section.settings.subtext != blank -%}
+        <p class="vtx-body vtx-countdown__subtext">{{ section.settings.subtext | escape }}</p>
+      {%- endif -%}
+
+      {%- comment -%} ── Timer display ── {%- endcomment -%}
+      <div
+        class="vtx-countdown__timer"
+        data-vtx-countdown
+        data-end="{{ section.settings.end_date }}"
+        data-expired-message="{{ section.settings.expired_message | default: 'This offer has ended.' | escape }}"
+        aria-live="polite"
+        role="timer"
+      >
+        <div class="vtx-countdown__block">
+          <span class="vtx-countdown__num" data-vtx-days aria-label="days">00</span>
+          <span class="vtx-countdown__label">Days</span>
+        </div>
+        <span class="vtx-countdown__sep" aria-hidden="true">:</span>
+        <div class="vtx-countdown__block">
+          <span class="vtx-countdown__num" data-vtx-hours aria-label="hours">00</span>
+          <span class="vtx-countdown__label">Hours</span>
+        </div>
+        <span class="vtx-countdown__sep" aria-hidden="true">:</span>
+        <div class="vtx-countdown__block">
+          <span class="vtx-countdown__num" data-vtx-mins aria-label="minutes">00</span>
+          <span class="vtx-countdown__label">Min</span>
+        </div>
+        <span class="vtx-countdown__sep" aria-hidden="true">:</span>
+        <div class="vtx-countdown__block">
+          <span class="vtx-countdown__num" data-vtx-secs aria-label="seconds">00</span>
+          <span class="vtx-countdown__label">Sec</span>
+        </div>
+      </div>
+
+      {%- comment -%} Optional CTA ── {%- endcomment -%}
+      {%- if section.settings.button_label != blank -%}
+        <a
+          href="{{ section.settings.button_url | default: '#' }}"
+          class="vtx-btn vtx-btn--primary vtx-countdown__cta vtx-reveal vtx-reveal--delay-1"
+        >
+          {{ section.settings.button_label | escape }}
+        </a>
+      {%- endif -%}
+
+    </div>
+  </div>
+</section>
+
+{%- style -%}
+  .vtx-countdown {
+    background: var(--vtx-bg-elevated);
+    border-top: 1px solid var(--vtx-border-subtle);
+    border-bottom: 1px solid var(--vtx-border-subtle);
+    text-align: center;
+  }
+  .vtx-countdown__inner {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2.4rem;
+  }
+  .vtx-countdown__heading { color: var(--vtx-text-primary); }
+  .vtx-countdown__subtext { color: var(--vtx-text-secondary); max-width: 44rem; }
+
+  .vtx-countdown__timer {
+    display: flex;
+    align-items: center;
+    gap: 0.8rem;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+  .vtx-countdown__block {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.6rem;
+    min-width: 8rem;
+  }
+  .vtx-countdown__num {
+    font-family: var(--vtx-font-heading-family);
+    font-size: clamp(3.6rem, 8vw, 7.2rem);
+    font-weight: 800;
+    color: var(--vtx-neon-primary);
+    line-height: 1;
+    text-shadow: 0 0 24px rgba(0,255,136,0.4);
+    background: var(--vtx-bg-card);
+    border: 1px solid var(--vtx-border-default);
+    border-radius: 1rem;
+    padding: 1.2rem 1.6rem;
+    min-width: 9rem;
+    text-align: center;
+    font-variant-numeric: tabular-nums;
+    transition: transform 0.15s;
+  }
+  .vtx-countdown__label {
+    font-family: 'Courier New', monospace;
+    font-size: 1rem;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--vtx-text-muted);
+  }
+  .vtx-countdown__sep {
+    font-family: var(--vtx-font-heading-family);
+    font-size: clamp(3rem, 6vw, 5.6rem);
+    font-weight: 800;
+    color: var(--vtx-neon-primary);
+    opacity: 0.6;
+    line-height: 1;
+    padding-bottom: 2rem;
+  }
+  .vtx-countdown__cta { margin-top: 0.8rem; }
+
+  /* Expired state */
+  .vtx-countdown--expired .vtx-countdown__timer { display: none; }
+  .vtx-countdown__expired-msg {
+    font-size: 1.8rem;
+    font-weight: 600;
+    color: var(--vtx-text-secondary);
+  }
+{%- endstyle -%}
+
+<script>
+(function () {
+  var timers = document.querySelectorAll('[data-vtx-countdown]');
+  timers.forEach(function (timer) {
+    var endDateStr = timer.dataset.end;
+    var expiredMsg = timer.dataset.expiredMessage || 'This offer has ended.';
+    var endDate    = new Date(endDateStr);
+
+    if (isNaN(endDate.getTime())) return;
+
+    var daysEl  = timer.querySelector('[data-vtx-days]');
+    var hoursEl = timer.querySelector('[data-vtx-hours]');
+    var minsEl  = timer.querySelector('[data-vtx-mins]');
+    var secsEl  = timer.querySelector('[data-vtx-secs]');
+
+    function pad(n) { return String(Math.max(0, Math.floor(n))).padStart(2, '0'); }
+
+    function tick() {
+      var now  = Date.now();
+      var diff = endDate.getTime() - now;
+
+      if (diff <= 0) {
+        /* Timer expired — show message, hide blocks */
+        var section = timer.closest('.vtx-countdown');
+        if (section) section.classList.add('vtx-countdown--expired');
+        var msg = document.createElement('p');
+        msg.className = 'vtx-countdown__expired-msg';
+        msg.textContent = expiredMsg;
+        timer.parentNode.insertBefore(msg, timer);
+        return;
+      }
+
+      var totalSecs = diff / 1000;
+      var d  = Math.floor(totalSecs / 86400);
+      var h  = Math.floor((totalSecs % 86400) / 3600);
+      var m  = Math.floor((totalSecs % 3600) / 60);
+      var s  = Math.floor(totalSecs % 60);
+
+      if (daysEl)  daysEl.textContent  = pad(d);
+      if (hoursEl) hoursEl.textContent = pad(h);
+      if (minsEl)  minsEl.textContent  = pad(m);
+      if (secsEl)  secsEl.textContent  = pad(s);
+
+      setTimeout(tick, 1000);
+    }
+
+    tick();
+  });
+})();
+</script>
+
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "Countdown timer",
+  "class": "vtx-section-countdown",
+  "settings": [
+    {
+      "type": "text",
+      "id": "eyebrow",
+      "label": "Eyebrow text"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Sale ends in"
+    },
+    {
+      "type": "text",
+      "id": "subtext",
+      "label": "Subtext"
+    },
+    {
+      "type": "text",
+      "id": "end_date",
+      "label": "End date and time",
+      "info": "Format: YYYY-MM-DDTHH:MM:SS e.g. 2025-12-31T23:59:59",
+      "default": "2025-12-31T23:59:59"
+    },
+    {
+      "type": "text",
+      "id": "expired_message",
+      "label": "Expired message",
+      "default": "This offer has ended."
+    },
+    {
+      "type": "text",
+      "id": "button_label",
+      "label": "Button label"
+    },
+    {
+      "type": "url",
+      "id": "button_url",
+      "label": "Button link"
+    },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Color scheme",
+      "default": "scheme-2"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Countdown timer",
+      "settings": {
+        "heading": "Sale ends in",
+        "end_date": "2025-12-31T23:59:59"
+      }
+    }
+  ]
+}
+{% endschema %}

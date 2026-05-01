@@ -1,0 +1,218 @@
+{
+  "settings_schema": {
+    "theme_features": {
+      "name": "Theme features"
+    },
+    "logo": {
+      "name": "Logo"
+    },
+    "colors": {
+      "name": "Colors"
+    },
+    "typography": {
+      "name": "Typography",
+      "settings": {
+        "type_header_font": { "label": "Font" },
+        "heading_scale": { "label": "Font size scale" },
+        "type_body_font": { "label": "Font" },
+        "body_scale": { "label": "Font size scale" }
+      }
+    },
+    "layout": {
+      "name": "Layout",
+      "settings": {
+        "page_width": { "label": "Page width" },
+        "spacing_sections": { "label": "Vertical space between sections" },
+        "spacing_grid_horizontal": { "label": "Horizontal space between grid items" },
+        "spacing_grid_vertical": { "label": "Vertical space between grid items" }
+      }
+    },
+    "animations": {
+      "name": "Animations",
+      "settings": {
+        "animations_reveal_on_scroll": { "label": "Reveal sections on scroll" },
+        "animations_hover_elements": {
+          "label": "Hover effect on cards",
+          "options__1": { "label": "None" },
+          "options__2": { "label": "Lift" },
+          "options__3": { "label": "Zoom in" },
+          "options__4": { "label": "Scale up" }
+        }
+      }
+    },
+    "buttons": {
+      "name": "Buttons",
+      "settings": {
+        "buttons_border_thickness": { "label": "Border thickness" },
+        "buttons_border_opacity": { "label": "Border opacity" },
+        "buttons_radius": { "label": "Corner radius" },
+        "buttons_shadow_opacity": { "label": "Shadow opacity" }
+      }
+    },
+    "variant_pills": {
+      "name": "Variant pills",
+      "settings": {
+        "variant_pills_border_thickness": { "label": "Border thickness" },
+        "variant_pills_border_opacity": { "label": "Border opacity" },
+        "variant_pills_radius": { "label": "Corner radius" }
+      }
+    },
+    "inputs": {
+      "name": "Input fields",
+      "settings": {
+        "inputs_border_thickness": { "label": "Border thickness" },
+        "inputs_border_opacity": { "label": "Border opacity" },
+        "inputs_radius": { "label": "Corner radius" }
+      }
+    },
+    "cards": {
+      "name": "Product cards",
+      "settings": {
+        "card_style": {
+          "label": "Style",
+          "options__1": { "label": "Standard" },
+          "options__2": { "label": "Card" }
+        },
+        "card_image_padding": { "label": "Image padding" },
+        "card_text_alignment": {
+          "label": "Text alignment",
+          "options__1": { "label": "Left" },
+          "options__2": { "label": "Center" },
+          "options__3": { "label": "Right" }
+        },
+        "card_color_scheme": { "label": "Color scheme" },
+        "card_border_thickness": { "label": "Border thickness" },
+        "card_border_opacity": { "label": "Border opacity" },
+        "card_corner_radius": { "label": "Corner radius" },
+        "card_shadow_opacity": { "label": "Shadow opacity" }
+      }
+    },
+    "collection_cards": {
+      "name": "Collection cards",
+      "settings": {
+        "collection_card_style": {
+          "label": "Style",
+          "options__1": { "label": "Standard" },
+          "options__2": { "label": "Card" }
+        },
+        "collection_card_image_padding": { "label": "Image padding" },
+        "collection_card_text_alignment": {
+          "label": "Text alignment",
+          "options__1": { "label": "Left" },
+          "options__2": { "label": "Center" },
+          "options__3": { "label": "Right" }
+        },
+        "collection_card_color_scheme": { "label": "Color scheme" },
+        "collection_card_corner_radius": { "label": "Corner radius" }
+      }
+    },
+    "blog_cards": {
+      "name": "Blog cards",
+      "settings": {
+        "blog_card_style": {
+          "label": "Style",
+          "options__1": { "label": "Standard" },
+          "options__2": { "label": "Card" }
+        },
+        "blog_card_image_padding": { "label": "Image padding" },
+        "blog_card_text_alignment": {
+          "label": "Text alignment",
+          "options__1": { "label": "Left" },
+          "options__2": { "label": "Center" }
+        },
+        "blog_card_color_scheme": { "label": "Color scheme" },
+        "blog_card_corner_radius": { "label": "Corner radius" }
+      }
+    },
+    "content_containers": {
+      "name": "Content containers",
+      "settings": {
+        "text_boxes_border_thickness": { "label": "Border thickness" },
+        "text_boxes_border_opacity": { "label": "Border opacity" },
+        "text_boxes_radius": { "label": "Corner radius" }
+      }
+    },
+    "media": {
+      "name": "Media",
+      "settings": {
+        "media_border_thickness": { "label": "Border thickness" },
+        "media_border_opacity": { "label": "Border opacity" },
+        "media_radius": { "label": "Corner radius" }
+      }
+    },
+    "popups": {
+      "name": "Popups",
+      "settings": {
+        "popup_border_thickness": { "label": "Border thickness" },
+        "popup_border_opacity": { "label": "Border opacity" },
+        "popup_corner_radius": { "label": "Corner radius" }
+      }
+    },
+    "drawers": {
+      "name": "Drawers",
+      "settings": {
+        "drawer_border_thickness": { "label": "Border thickness" },
+        "drawer_border_opacity": { "label": "Border opacity" }
+      }
+    },
+    "badges": {
+      "name": "Badges",
+      "settings": {
+        "badge_position": {
+          "label": "Position",
+          "options__1": { "label": "Bottom left" },
+          "options__2": { "label": "Bottom right" },
+          "options__3": { "label": "Top left" },
+          "options__4": { "label": "Top right" }
+        },
+        "badge_corner_radius": { "label": "Corner radius" },
+        "sale_badge_color_scheme": { "label": "Sale badge color scheme" },
+        "sold_out_badge_color_scheme": { "label": "Sold out badge color scheme" }
+      }
+    },
+    "brand_information": {
+      "name": "Brand information",
+      "settings": {
+        "brand_headline": { "label": "Heading" },
+        "brand_description": { "label": "Description" },
+        "brand_image": { "label": "Image" },
+        "brand_image_width": { "label": "Image width" }
+      }
+    },
+    "social_media": {
+      "name": "Social media"
+    },
+    "search": {
+      "name": "Search",
+      "settings": {
+        "predictive_search_enabled": { "label": "Enable predictive search" },
+        "predictive_search_show_vendor": { "label": "Show vendor in results" },
+        "predictive_search_show_price": { "label": "Show price in results" }
+      }
+    },
+    "currency_format": {
+      "name": "Currency format",
+      "settings": {
+        "currency_code_enabled": {
+          "label": "Show currency code",
+          "info": "Adds the currency code after the price (e.g. USD, EUR)."
+        }
+      }
+    },
+    "cart": {
+      "name": "Cart",
+      "settings": {
+        "cart_type": {
+          "label": "Type",
+          "options__1": { "label": "Drawer" },
+          "options__2": { "label": "Page" },
+          "options__3": { "label": "Notification" }
+        },
+        "show_vendor": { "label": "Show vendor" },
+        "show_cart_note": { "label": "Enable cart note" },
+        "cart_color_scheme": { "label": "Color scheme" },
+        "cart_drawer_collection": { "label": "Featured collection in cart" }
+      }
+    }
+  }
+}

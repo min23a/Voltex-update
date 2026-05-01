@@ -1,0 +1,137 @@
+{%- comment -%}
+  cart-tray-items.liquid
+  Renders line items inside the cart drawer body.
+  Called by cart-tray.liquid and also fetched via sections API for refresh.
+{%- endcomment -%}
+
+{%- if cart.item_count > 0 -%}
+  <ul class="vtx-cart-items" role="list" aria-label="{{ 'cart.general.title' | t }}">
+    {%- for item in cart.items -%}
+      <li class="vtx-cart-item" role="listitem">
+
+        {%- comment -%} Product image {%- endcomment -%}
+        <div class="vtx-cart-item__image">
+          {%- if item.image != blank -%}
+            <a href="{{ item.url }}" tabindex="-1" aria-hidden="true">
+              <img
+                src="{{ item.image | image_url: width: 160 }}"
+                srcset="{{ item.image | image_url: width: 80 }} 80w, {{ item.image | image_url: width: 160 }} 160w"
+                sizes="80px"
+                alt="{{ item.image.alt | default: item.title | escape }}"
+                width="80"
+                height="80"
+                loading="lazy"
+              >
+            </a>
+          {%- else -%}
+            <div class="vtx-cart-item__image-placeholder" aria-hidden="true">
+              {%- render 'icon', name: 'cart', size: 28 -%}
+            </div>
+          {%- endif -%}
+        </div>
+
+        {%- comment -%} Info column {%- endcomment -%}
+        <div class="vtx-cart-item__info">
+          {%- if settings.show_vendor and item.vendor != blank -%}
+            <p class="vtx-cart-item__vendor">{{ item.vendor | escape }}</p>
+          {%- endif -%}
+
+          <a href="{{ item.url }}" class="vtx-cart-item__title">
+            {{ item.product.title | escape }}
+          </a>
+
+          {%- unless item.product.has_only_default_variant -%}
+            <p class="vtx-cart-item__variant">{{ item.variant.title | escape }}</p>
+          {%- endunless -%}
+
+          {%- if item.selling_plan_allocation != blank -%}
+            <p class="vtx-cart-item__variant">{{ item.selling_plan_allocation.selling_plan.name | escape }}</p>
+          {%- endif -%}
+
+          {%- comment -%} Unit price {%- endcomment -%}
+          {%- if item.unit_price_measurement != blank -%}
+            <p class="vtx-cart-item__unit-price">
+              {{ item.unit_price | money }}/{{ item.unit_price_measurement.reference_value | default: '' }}{{ item.unit_price_measurement.reference_unit }}
+            </p>
+          {%- endif -%}
+
+          {%- comment -%} Price + qty row {%- endcomment -%}
+          <div class="vtx-cart-item__price-row">
+            <div>
+              {%- if item.original_price != item.final_price -%}
+                <span class="vtx-cart-item__price vtx-cart-item__price--sale">{{ item.final_price | money }}</span>
+                <span class="vtx-cart-item__price--compare">{{ item.original_price | money }}</span>
+              {%- else -%}
+                <span class="vtx-cart-item__price">{{ item.final_price | money }}</span>
+              {%- endif -%}
+            </div>
+
+            <div class="vtx-cart-item__qty-remove">
+              {%- comment -%} Quantity controls {%- endcomment -%}
+              <div class="vtx-quantity vtx-quantity--sm">
+                <button
+                  class="vtx-quantity__btn"
+                  type="button"
+                  data-vtx-qty-btn="{{ item.key }}"
+                  data-delta="-1"
+                  aria-label="{{ 'products.product.quantity.decrease' | t: product: item.title | escape }}"
+                >
+                  {%- render 'icon', name: 'minus', size: 14 -%}
+                </button>
+                <input
+                  class="vtx-quantity__input"
+                  type="number"
+                  value="{{ item.quantity }}"
+                  min="0"
+                  aria-label="{{ 'products.product.quantity.input_label' | t: product: item.title | escape }}"
+                  data-vtx-qty-input="{{ item.key }}"
+                  readonly
+                >
+                <button
+                  class="vtx-quantity__btn"
+                  type="button"
+                  data-vtx-qty-btn="{{ item.key }}"
+                  data-delta="1"
+                  aria-label="{{ 'products.product.quantity.increase' | t: product: item.title | escape }}"
+                >
+                  {%- render 'icon', name: 'plus', size: 14 -%}
+                </button>
+              </div>
+
+              {%- comment -%} Remove {%- endcomment -%}
+              <button
+                class="vtx-cart-item__remove"
+                type="button"
+                data-vtx-remove-item="{{ item.key }}"
+                aria-label="{{ 'cart.items.remove' | t: title: item.title | escape }}"
+              >
+                {%- render 'icon', name: 'trash', size: 16 -%}
+              </button>
+            </div>
+          </div>
+
+          {%- comment -%} Line item discounts {%- endcomment -%}
+          {%- for discount in item.line_level_discount_allocations -%}
+            <span class="vtx-cart-item__discount">
+              {%- render 'icon', name: 'tag', size: 12 -%}
+              {{ discount.discount_application.title | escape }} (-{{ discount.amount | money }})
+            </span>
+          {%- endfor -%}
+        </div>
+
+      </li>
+    {%- endfor -%}
+  </ul>
+
+{%- else -%}
+  <div class="vtx-cart-empty">
+    <div class="vtx-cart-empty__icon">
+      {%- render 'icon', name: 'cart', size: 48 -%}
+    </div>
+    <p class="vtx-cart-empty__title">{{ 'cart.general.empty' | t }}</p>
+    <p class="vtx-cart-empty__subtitle">{{ 'general.continue_shopping' | t }}</p>
+    <a href="{{ routes.all_products_collection_url }}" class="vtx-btn vtx-btn--primary">
+      {{ 'general.continue_shopping' | t }}
+    </a>
+  </div>
+{%- endif -%}

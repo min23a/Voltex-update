@@ -1,0 +1,493 @@
+{%- comment -%}
+  testimonials.liquid
+  Customer review carousel. Block-based quotes with star rating,
+  author name, title, and optional avatar image.
+{%- endcomment -%}
+
+<section
+  class="vtx-testimonials vtx-section color-{{ section.settings.color_scheme }}"
+  data-section-id="{{ section.id }}"
+  aria-label="{{ section.settings.heading | default: 'Testimonials' | escape }}">
+  <div class="vtx-container">
+
+    <div class="vtx-testimonials__header vtx-reveal">
+      {%- if section.settings.eyebrow != blank -%}
+        <p class="vtx-eyebrow">{{ section.settings.eyebrow | escape }}</p>
+      {%- endif -%}
+      {%- if section.settings.heading != blank -%}
+        <h2 class="vtx-h2">{{ section.settings.heading | escape }}</h2>
+      {%- endif -%}
+    </div>
+
+    {%- if section.blocks.size > 0 -%}
+      <div
+        class="vtx-testimonials__slider"
+        data-vtx-testimonials
+        aria-roledescription="carousel"
+        aria-label="{{ section.settings.heading | default: 'Testimonials' | escape }}">
+        <div class="vtx-testimonials__track" data-vtx-testimonials-track>
+          {%- for block in section.blocks -%}
+            {%- if block.type == 'testimonial' -%}
+              <article
+                class="vtx-testimonials__slide{% if forloop.first %} vtx-testimonials__slide--active{% endif %}"
+                role="group"
+                aria-roledescription="slide"
+                aria-label="{{ forloop.index }} of {{ section.blocks.size }}"
+                data-vtx-slide="{{ forloop.index0 }}"
+                {{ block.shopify_attributes }}>
+                <blockquote class="vtx-testimonials__card">
+                  {%- comment -%} Stars ── {%- endcomment -%}
+                  {%- if block.settings.rating > 0 -%}
+                    <div class="vtx-testimonials__stars" aria-label="{{ block.settings.rating }} out of 5 stars">
+                      {%- for i in (1..5) -%}
+                        {%- if i <= block.settings.rating -%}
+                          {%- render 'icon'
+                            , name: 'star-filled'
+                            , size: 16
+                            , class: 'vtx-star vtx-star--full' -%}
+                        {%- else -%}
+                          {%- render 'icon'
+                            , name: 'star'
+                            , size: 16
+                            , class: 'vtx-star' -%}
+                        {%- endif -%}
+                      {%- endfor -%}
+                    </div>
+                  {%- endif -%}
+
+                  {%- comment -%} Quote ── {%- endcomment -%}
+                  {%- if block.settings.quote != blank -%}
+                    <p class="vtx-testimonials__quote">{{ block.settings.quote | escape }}</p>
+                  {%- endif -%}
+
+                  {%- comment -%} Author ── {%- endcomment -%}
+                  <footer class="vtx-testimonials__author">
+                    {%- if block.settings.avatar != blank -%}
+                      <img
+                        src="{{ block.settings.avatar | image_url: width: 96 }}"
+                        alt="{{ block.settings.author | escape }}"
+                        width="48"
+                        height="48"
+                        loading="lazy"
+                        class="vtx-testimonials__avatar">
+                    {%- else -%}
+                      <div class="vtx-testimonials__avatar-placeholder" aria-hidden="true">
+                        {%- render 'icon'
+                          , name: 'account'
+                          , size: 22 -%}
+                      </div>
+                    {%- endif -%}
+                    <div class="vtx-testimonials__author-info">
+                      {%- if block.settings.author != blank -%}
+                        <cite class="vtx-testimonials__author-name">{{ block.settings.author | escape }}</cite>
+                      {%- endif -%}
+                      {%- if block.settings.author_title != blank -%}
+                        <span class="vtx-testimonials__author-title">{{ block.settings.author_title | escape }}</span>
+                      {%- endif -%}
+                    </div>
+                  </footer>
+                </blockquote>
+              </article>
+            {%- endif -%}
+          {%- endfor -%}
+        </div>
+
+        {%- if section.blocks.size > 1 -%}
+          <div class="vtx-testimonials__controls">
+            <button
+              class="vtx-testimonials__nav vtx-testimonials__nav--prev"
+              type="button"
+              data-vtx-testimonials-prev
+              aria-label="{{ 'general.slider.previous_slide' | t }}">
+              {%- render 'icon'
+                , name: 'chevron-left'
+                , size: 20 -%}
+            </button>
+            <div
+              class="vtx-testimonials__dots"
+              role="tablist"
+              aria-label="Slides">
+              {%- for block in section.blocks -%}
+                {%- if block.type == 'testimonial' -%}
+                  <button
+                    class="vtx-testimonials__dot{% if forloop.first %} vtx-testimonials__dot--active{% endif %}"
+                    type="button"
+                    role="tab"
+                    data-vtx-dot="{{ forloop.index0 }}"
+                    aria-selected="{{ forloop.first }}"
+                    aria-label="Slide {{ forloop.index }}"></button>
+                {%- endif -%}
+              {%- endfor -%}
+            </div>
+            <button
+              class="vtx-testimonials__nav vtx-testimonials__nav--next"
+              type="button"
+              data-vtx-testimonials-next
+              aria-label="{{ 'general.slider.next_slide' | t }}">
+              {%- render 'icon'
+                , name: 'chevron-right'
+                , size: 20 -%}
+            </button>
+          </div>
+        {%- endif -%}
+      </div>
+    {%- endif -%}
+
+  </div>
+</section>
+
+{%- style -%}
+  .vtx-testimonials__header {
+    text-align: center;
+    margin-bottom: 4rem;
+  }
+
+  .vtx-testimonials__slider {
+    position: relative;
+  }
+
+  .vtx-testimonials__track {
+    display: grid;
+    grid-template-columns: repeat({{ section.settings.columns | default: 1 }}, 1fr);
+    gap: 2.4rem;
+  }
+  @media screen and (max-width: 749px) {
+    .vtx-testimonials__track {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .vtx-testimonials__slide {
+    display: flex;
+  }
+
+  /* Single-slide mode: hide inactive slides */
+  {%- if section.settings.layout == 'carousel' -%}
+    .vtx-testimonials__slide {
+      display: none;
+    }
+    .vtx-testimonials__slide--active {
+      display: flex;
+    }
+  {%- endif -%}
+
+  .vtx-testimonials__card {
+    background: var(--vtx-bg-card);
+    border: 1px solid var(--vtx-border-subtle);
+    border-radius: 1.6rem;
+    padding: 2.8rem;
+    display: flex;
+    flex-direction: column;
+    gap: 1.8rem;
+    flex: 1;
+    box-shadow: 0 4px 24px rgba(0, 0, 0, 0.3)
+    , 0 0 0 1px rgba(0, 255, 136, 0.04);
+    transition: border-color 0.2s
+    , box-shadow 0.2s;
+    margin: 0;
+  }
+  .vtx-testimonials__card:hover {
+    border-color: var(--vtx-border-default);
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4)
+    , 0 0 16px rgba(0, 255, 136, 0.08);
+  }
+
+  .vtx-testimonials__stars {
+    display: flex;
+    gap: 0.2rem;
+  }
+  .vtx-star {
+    color: var(--vtx-text-muted);
+  }
+  .vtx-star--full {
+    color: #FFD600;
+  }
+
+  .vtx-testimonials__quote {
+    font-size: clamp(1.5rem, 2vw, 1.8rem);
+    line-height: 1.65;
+    color: var(--vtx-text-primary);
+    font-style: italic;
+    flex: 1;
+  }
+  .vtx-testimonials__quote::before {
+    content: '\201C';
+  }
+  .vtx-testimonials__quote::after {
+    content: '\201D';
+  }
+
+  .vtx-testimonials__author {
+    display: flex;
+    align-items: center;
+    gap: 1.2rem;
+    border-top: 1px solid var(--vtx-border-subtle);
+    padding-top: 1.6rem;
+    margin-top: auto;
+  }
+  .vtx-testimonials__avatar {
+    width: 4.8rem;
+    height: 4.8rem;
+    border-radius: 9999px;
+    object-fit: cover;
+    border: 2px solid var(--vtx-border-default);
+    flex-shrink: 0;
+  }
+  .vtx-testimonials__avatar-placeholder {
+    width: 4.8rem;
+    height: 4.8rem;
+    border-radius: 9999px;
+    background: var(--vtx-bg-elevated);
+    border: 1px solid var(--vtx-border-subtle);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--vtx-text-muted);
+    flex-shrink: 0;
+  }
+  .vtx-testimonials__author-info {
+    display: flex;
+    flex-direction: column;
+    gap: 0.2rem;
+  }
+  .vtx-testimonials__author-name {
+    font-style: normal;
+    font-size: 1.4rem;
+    font-weight: 700;
+    color: var(--vtx-text-primary);
+  }
+  .vtx-testimonials__author-title {
+    font-size: 1.2rem;
+    color: var(--vtx-text-muted);
+  }
+
+  /* Controls */
+  .vtx-testimonials__controls {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 1.6rem;
+    margin-top: 3.2rem;
+  }
+  .vtx-testimonials__nav {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 4rem;
+    height: 4rem;
+    background: var(--vtx-bg-elevated);
+    border: 1px solid var(--vtx-border-subtle);
+    border-radius: 0.8rem;
+    color: var(--vtx-text-secondary);
+    cursor: pointer;
+    transition: color 0.15s
+    , border-color 0.15s;
+  }
+  .vtx-testimonials__nav:hover {
+    color: var(--vtx-neon-primary);
+    border-color: var(--vtx-border-default);
+  }
+  .vtx-testimonials__dots {
+    display: flex;
+    gap: 0.6rem;
+    align-items: center;
+  }
+  .vtx-testimonials__dot {
+    width: 0.8rem;
+    height: 0.8rem;
+    border-radius: 9999px;
+    background: var(--vtx-border-default);
+    border: none;
+    cursor: pointer;
+    transition: background 0.2s
+    , width 0.2s;
+  }
+  .vtx-testimonials__dot--active {
+    background: var(--vtx-neon-primary);
+    width: 2.4rem;
+    box-shadow: 0 0 8px rgba(0, 255, 136, 0.4);
+  }
+{%- endstyle -%}
+
+{%- if section.settings.layout == 'carousel' -%}
+  <script>
+    (function () {
+      var slider  = document.querySelector('[data-vtx-testimonials]');
+      if (!slider) return;
+      var slides  = slider.querySelectorAll('[data-vtx-slide]');
+      var dots    = slider.querySelectorAll('[data-vtx-dot]');
+      var prevBtn = slider.querySelector('[data-vtx-testimonials-prev]');
+      var nextBtn = slider.querySelector('[data-vtx-testimonials-next]');
+      var current = 0;
+      var total   = slides.length;
+      var interval= null;
+      var autoDelay = {{ section.settings.auto_rotate_speed | default: 5000 }};
+
+      function goto(idx) {
+    slides[current].classList.remove('vtx-testimonials__slide--active');
+    dots[current] && dots[current].classList.remove('vtx-testimonials__dot--active');
+    dots[current] && dots[current].setAttribute('aria-selected', 'false');
+    current = (idx + total) % total;
+    slides[current].classList.add('vtx-testimonials__slide--active');
+    dots[current] && dots[current].classList.add('vtx-testimonials__dot--active');
+    dots[current] && dots[current].setAttribute('aria-selected', 'true');
+      }
+
+      if (prevBtn) prevBtn.addEventListener('click', function () { clearInterval(interval); goto(current - 1); start(); });
+      if (nextBtn) nextBtn.addEventListener('click', function () { clearInterval(interval); goto(current + 1); start(); });
+      dots.forEach(function (dot) {
+    dot.addEventListener('click', function () { clearInterval(interval); goto(parseInt(dot.dataset.vtxDot, 10)); start(); });
+      });
+
+      function start() {
+    if (autoDelay > 0 && window.matchMedia('(prefers-reduced-motion: no-preference)').matches) {
+      interval = setInterval(function () { goto(current + 1); }, autoDelay);
+    }
+      }
+      start();
+    })();
+  </script>
+{%- endif -%}
+
+{% schema %}
+  {
+    "name": "Testimonials",
+    "class": "vtx-section-testimonials",
+    "settings": [
+      {
+        "type": "text",
+        "id": "eyebrow",
+        "label": "Eyebrow text"
+      },
+      {
+        "type": "text",
+        "id": "heading",
+        "label": "Heading",
+        "default": "What our customers say"
+      },
+      {
+        "type": "select",
+        "id": "layout",
+        "label": "Layout",
+        "options": [
+          {
+            "value": "grid",
+            "label": "Grid"
+          }, {
+            "value": "carousel",
+            "label": "Carousel"
+          }
+        ],
+        "default": "grid"
+      },
+      {
+        "type": "select",
+        "id": "columns",
+        "label": "Columns (grid layout)",
+        "options": [
+          {
+            "value": "1",
+            "label": "1"
+          }, {
+            "value": "2",
+            "label": "2"
+          }, {
+            "value": "3",
+            "label": "3"
+          }
+        ],
+        "default": "3"
+      }, {
+        "type": "range",
+        "id": "auto_rotate_speed",
+        "min": 0,
+        "max": 9500,
+        "step": 500,
+        "default": 5000,
+        "unit": "ms",
+        "label": "Auto-rotate speed (carousel, 0 to disable)"
+      }, {
+        "type": "color_scheme",
+        "id": "color_scheme",
+        "label": "Color scheme",
+        "default": "scheme-2"
+      }
+    ],
+    "blocks": [
+      {
+        "type": "testimonial",
+        "name": "Testimonial",
+        "settings": [
+          {
+            "type": "range",
+            "id": "rating",
+            "min": 0,
+            "max": 5,
+            "step": 1,
+            "default": 5,
+            "label": "Star rating (0 to hide)"
+          },
+          {
+            "type": "textarea",
+            "id": "quote",
+            "label": "Quote",
+            "default": "This product completely exceeded my expectations. Incredible quality and fast delivery."
+          },
+          {
+            "type": "image_picker",
+            "id": "avatar",
+            "label": "Author photo"
+          },
+          {
+            "type": "text",
+            "id": "author",
+            "label": "Author name",
+            "default": "Alex M."
+          }, {
+            "type": "text",
+            "id": "author_title",
+            "label": "Author title or location",
+            "default": "Verified buyer"
+          }
+        ]
+      }
+    ],
+    "presets": [
+      {
+        "name": "Testimonials",
+        "settings": {
+          "heading": "What our customers say",
+          "layout": "grid",
+          "columns": "3"
+        },
+        "blocks": [
+          {
+            "type": "testimonial",
+            "settings": {
+              "rating": 5,
+              "quote": "Absolutely love this product. Worth every penny.",
+              "author": "Jordan K.",
+              "author_title": "Verified buyer"
+            }
+          }, {
+            "type": "testimonial",
+            "settings": {
+              "rating": 5,
+              "quote": "Fast shipping and the quality is outstanding.",
+              "author": "Sam R.",
+              "author_title": "Verified buyer"
+            }
+          }, {
+            "type": "testimonial",
+            "settings": {
+              "rating": 5,
+              "quote": "Best purchase I've made this year. Highly recommend.",
+              "author": "Morgan L.",
+              "author_title": "Verified buyer"
+            }
+          }
+        ]
+      }
+    ]
+  }
+{% endschema %}

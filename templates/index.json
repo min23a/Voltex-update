@@ -1,0 +1,103 @@
+{
+  "sections": {
+    "hero": {
+      "type": "hero-banner",
+      "settings": {
+        "eyebrow": "New collection",
+        "heading": "Built for the future",
+        "heading_highlight": "future",
+        "body": "High-performance gear engineered for those who demand more.",
+        "button_1_label": "Shop now",
+        "button_1_url": "/collections/all",
+        "button_2_label": "Learn more",
+        "button_2_url": "/pages/about",
+        "overlay_opacity": 55,
+        "section_height": 85,
+        "show_grid": true,
+        "show_scroll_indicator": true,
+        "text_position": "center",
+        "color_scheme": "scheme-1"
+      }
+    },
+    "featured": {
+      "type": "featured-collection",
+      "settings": {
+        "eyebrow": "Top picks",
+        "heading": "Featured products",
+        "products_to_show": 8,
+        "columns_desktop": 4,
+        "columns_mobile": "2",
+        "show_view_all": true,
+        "show_quick_add": true,
+        "show_second_image": true,
+        "color_scheme": "scheme-1"
+      }
+    },
+    "image-text": {
+      "type": "image-with-text",
+      "settings": {
+        "eyebrow": "Our story",
+        "heading": "Designed for performance",
+        "text": "<p>Every product is engineered from the ground up with precision, quality, and the future in mind.</p>",
+        "button_label": "About us",
+        "button_url": "/pages/about",
+        "button_style": "outline",
+        "image_position": "left",
+        "color_scheme": "scheme-2"
+      },
+      "blocks": {
+        "feat-1": {
+          "type": "feature",
+          "settings": { "icon": "lightning", "heading": "Fast performance", "text": "Built for speed." }
+        },
+        "feat-2": {
+          "type": "feature",
+          "settings": { "icon": "shield", "heading": "Durable quality", "text": "Engineered to last." }
+        }
+      },
+      "block_order": ["feat-1", "feat-2"]
+    },
+    "multicolumn": {
+      "type": "multicolumn",
+      "settings": {
+        "eyebrow": "Why us",
+        "heading": "Why choose us",
+        "columns": "3",
+        "column_alignment": "center",
+        "color_scheme": "scheme-1"
+      },
+      "blocks": {
+        "col-1": { "type": "column", "settings": { "icon": "lightning", "title": "Performance", "text": "<p>Products built to exceed expectations every time.</p>" } },
+        "col-2": { "type": "column", "settings": { "icon": "shield",    "title": "Quality",     "text": "<p>Premium materials and construction on every item.</p>" } },
+        "col-3": { "type": "column", "settings": { "icon": "truck",     "title": "Fast shipping","text": "<p>Free shipping on orders over $50, dispatched same day.</p>" } }
+      },
+      "block_order": ["col-1", "col-2", "col-3"]
+    },
+    "testimonials": {
+      "type": "testimonials",
+      "settings": {
+        "eyebrow": "Reviews",
+        "heading": "What our customers say",
+        "layout": "grid",
+        "columns": "3",
+        "color_scheme": "scheme-2"
+      },
+      "blocks": {
+        "t-1": { "type": "testimonial", "settings": { "rating": 5, "quote": "Completely exceeded my expectations. Will order again.", "author": "Jordan K.", "author_title": "Verified buyer" } },
+        "t-2": { "type": "testimonial", "settings": { "rating": 5, "quote": "Fast shipping and outstanding build quality.", "author": "Sam R.", "author_title": "Verified buyer" } },
+        "t-3": { "type": "testimonial", "settings": { "rating": 5, "quote": "Best purchase I've made this year. Highly recommend.", "author": "Morgan L.", "author_title": "Verified buyer" } }
+      },
+      "block_order": ["t-1", "t-2", "t-3"]
+    },
+    "newsletter": {
+      "type": "newsletter",
+      "settings": {
+        "eyebrow": "Stay connected",
+        "heading": "Stay in the loop",
+        "description": "Subscribe for new arrivals, exclusive offers, and the latest updates.",
+        "color_scheme": "scheme-3"
+      }
+    }
+  },
+  "order": ["hero", "featured", "image-text", "multicolumn", "testimonials", "newsletter"]
+}

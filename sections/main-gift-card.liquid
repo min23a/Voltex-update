@@ -1,0 +1,228 @@
+{%- comment -%}
+  main-gift-card.liquid
+  Renders inside .vtx-gc-card in layout/gift_card.liquid.
+  Outputs gift card value, code, expiry, remaining balance and actions.
+{%- endcomment -%}
+
+<div class="vtx-gc-eyebrow">{{ 'gift_cards.issued.subtext' | t }}</div>
+<div class="vtx-gc-value">{{ gift_card.initial_value | money_without_trailing_zeros }}</div>
+
+{%- if gift_card.product.featured_image -%}
+  <div class="vtx-gc-product-image" style="margin-bottom:2rem;border-radius:1rem;overflow:hidden;border:1px solid rgba(0,255,136,0.12);">
+    <img
+      src="{{ gift_card.product.featured_image | image_url: width: 480 }}"
+      alt="{{ gift_card.product.title | escape }}"
+      width="480"
+      height="auto"
+      loading="eager">
+  </div>
+{%- endif -%}
+
+<p class="vtx-gc-code-label">{{ 'gift_cards.issued.gift_card_code' | t }}</p>
+
+<div
+  class="vtx-gc-code"
+  id="vtx-gc-code"
+  role="text"
+  aria-label="{{ 'gift_cards.issued.copy_code' | t }}: {{ gift_card.code | format_code }}">{{ gift_card.code | format_code }}</div>
+
+<p
+  class="vtx-gc-copy-hint"
+  id="vtx-gc-copy-status"
+  aria-live="polite"></p>
+
+{%- if gift_card.enabled -%}
+  <p class="vtx-gc-balance">
+    {{ 'gift_cards.issued.remaining_html' | t: balance: gift_card.balance | money }}
+  </p>
+{%- else -%}
+  <p class="vtx-gc-balance" style="color:#FF2D78;">{{ 'gift_cards.issued.disabled' | t }}</p>
+{%- endif -%}
+
+{%- if gift_card.expires_on -%}
+  <p class="vtx-gc-expiry">
+    {{ 'gift_cards.issued.expiration_date' | t: expiration_date: gift_card.expires_on | date: '%B %d, %Y' }}
+  </p>
+{%- endif -%}
+
+<div class="vtx-gc-divider"></div>
+
+<div class="vtx-gc-actions">
+  <button
+    type="button"
+    class="vtx-gc-btn vtx-gc-btn--primary"
+    id="vtx-gc-copy-btn"
+    data-code="{{ gift_card.code | format_code }}"
+    aria-label="{{ 'gift_cards.issued.copy_code' | t }}">
+    {%- render 'icon'
+      , name: 'copy'
+      , size: 16 -%}
+    {{ 'gift_cards.issued.copy_code' | t }}
+  </button>
+
+  <a href="{{ shop.url }}" class="vtx-gc-btn vtx-gc-btn--outline">
+    {{ 'gift_cards.issued.shop_link' | t }}
+  </a>
+
+  <button
+    type="button"
+    class="vtx-gc-btn vtx-gc-btn--outline"
+    onclick="window.print();">
+    {%- render 'icon'
+      , name: 'external-link'
+      , size: 16 -%}
+    {{ 'gift_cards.issued.print_gift_card' | t }}
+  </button>
+</div>
+
+{%- style -%}
+  .vtx-gc-eyebrow {
+    font-family: 'Courier New'
+    , monospace;
+    font-size: 1.1rem;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--vtx-neon-primary);
+    margin-bottom: 0.4rem;
+  }
+  .vtx-gc-value {
+    font-family: var(--vtx-font-heading-family);
+    font-size: clamp(3.2rem, 8vw, 5.6rem);
+    font-weight: 800;
+    background: var(--vtx-gradient-neon);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    line-height: 1.1;
+    margin-bottom: 2rem;
+  }
+  .vtx-gc-code-label {
+    font-size: 1.1rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--vtx-text-muted);
+    margin-bottom: 0.6rem;
+  }
+  .vtx-gc-code {
+    display: inline-block;
+    font-family: 'Courier New'
+    , monospace;
+    font-size: 2rem;
+    font-weight: 700;
+    letter-spacing: 0.15em;
+    color: var(--vtx-neon-primary);
+    background: rgba(0, 255, 136, 0.07);
+    border: 1px solid var(--vtx-border-default);
+    border-radius: 0.8rem;
+    padding: 1rem 2rem;
+    margin-bottom: 0.6rem;
+    word-break: break-all;
+    cursor: pointer;
+    user-select: all;
+    transition: background 0.2s
+    , box-shadow 0.2s;
+  }
+  .vtx-gc-code:hover {
+    background: rgba(0, 255, 136, 0.12);
+    box-shadow: 0 0 16px rgba(0, 255, 136, 0.2);
+  }
+  .vtx-gc-copy-hint {
+    font-size: 1.2rem;
+    color: var(--vtx-text-muted);
+    min-height: 1.8rem;
+    margin-bottom: 0.6rem;
+  }
+  .vtx-gc-balance,
+  .vtx-gc-expiry {
+    font-size: 1.4rem;
+    color: var(--vtx-text-secondary);
+  }
+  .vtx-gc-balance strong {
+    color: var(--vtx-neon-secondary);
+  }
+  .vtx-gc-divider {
+    height: 1px;
+    background: var(--vtx-border-subtle);
+    margin: 1.6rem 0;
+  }
+  .vtx-gc-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
+  .vtx-gc-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.6rem;
+    width: 100%;
+    padding: 1.1rem 2rem;
+    font-size: 1.4rem;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    border-radius: 0.8rem;
+    cursor: pointer;
+    text-decoration: none;
+    font-family: inherit;
+    transition: filter 0.2s
+    , transform 0.15s;
+  }
+  .vtx-gc-btn:hover {
+    filter: brightness(1.1);
+    transform: translateY(-1px);
+  }
+  .vtx-gc-btn--primary {
+    background: var(--vtx-gradient-button);
+    color: #0A0A0F;
+    border: none;
+  }
+  .vtx-gc-btn--outline {
+    background: transparent;
+    color: var(--vtx-neon-primary);
+    border: 1px solid var(--vtx-border-strong);
+  }
+{%- endstyle -%}
+
+<script>
+  (function () {
+  var copyBtn    = document.getElementById('vtx-gc-copy-btn');
+  var codeEl     = document.getElementById('vtx-gc-code');
+  var statusEl   = document.getElementById('vtx-gc-copy-status');
+  var successMsg = '{{ 'gift_cards.issued.copy_code_success' | t }}';
+
+  function copyCode() {
+    var code = (copyBtn && copyBtn.dataset.code) || (codeEl && codeEl.textContent.trim()) || '';
+    if (!code) return;
+    if (navigator.clipboard) {
+      navigator.clipboard.writeText(code).then(function () { showSuccess(); }).catch(function () { legacyCopy(code); });
+    } else {
+      legacyCopy(code);
+    }
+  }
+
+  function legacyCopy(text) {
+    var ta = document.createElement('textarea');
+    ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+    document.body.appendChild(ta); ta.focus(); ta.select();
+    try { document.execCommand('copy'); showSuccess(); } catch (e) {}
+    document.body.removeChild(ta);
+  }
+
+  function showSuccess() {
+    if (statusEl) { statusEl.textContent = successMsg; setTimeout(function () { statusEl.textContent = ''; }, 3000); }
+  }
+
+  if (copyBtn) copyBtn.addEventListener('click', copyCode);
+  if (codeEl)  codeEl.addEventListener('click',  copyCode);
+  })();
+</script>
+
+{% schema %}
+  {
+    "name": "Gift card",
+    "settings": []
+  }
+{% endschema %}

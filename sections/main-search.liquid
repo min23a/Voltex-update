@@ -1,0 +1,163 @@
+{%- comment -%}
+  main-search.liquid
+  Search results page. Shows products, articles, pages.
+{%- endcomment -%}
+
+{%- paginate search.results by section.settings.results_per_page -%}
+
+<section class="vtx-search-page vtx-section" data-section-id="{{ section.id }}">
+  <div class="vtx-container">
+
+    {%- comment -%} ── Search form ── {%- endcomment -%}
+    <div class="vtx-search-page__form-wrap vtx-reveal">
+      <form action="{{ routes.search_url }}" method="get" role="search">
+        <input type="hidden" name="type" value="product,article,page">
+        <div class="vtx-search-page__form">
+          <div style="position:relative;flex:1;">
+            <span style="position:absolute;left:1.2rem;top:50%;transform:translateY(-50%);color:var(--vtx-text-muted);display:flex;pointer-events:none;">
+              {%- render 'icon', name: 'search', size: 18 -%}
+            </span>
+            <input
+              type="search"
+              name="q"
+              value="{{ search.terms | escape }}"
+              class="vtx-field"
+              style="padding-left:4rem;"
+              placeholder="{{ 'search.placeholder' | t }}"
+              aria-label="{{ 'search.search' | t }}"
+              autocomplete="off"
+            >
+          </div>
+          <button class="vtx-btn vtx-btn--primary" type="submit">{{ 'search.search' | t }}</button>
+        </div>
+      </form>
+    </div>
+
+    {%- comment -%} ── Results header ── {%- endcomment -%}
+    {%- if search.performed -%}
+      <div class="vtx-search-page__header vtx-reveal">
+        {%- if search.results_count == 0 -%}
+          <h1 class="vtx-h3">{{ 'search.no_results_html' | t: terms: search.terms }}</h1>
+        {%- else -%}
+          <h1 class="vtx-h3">{{ 'search.results_for_html' | t: terms: search.terms }}</h1>
+          <p class="vtx-body-xs" style="color:var(--vtx-text-muted);">
+            {{ 'search.page_results' | t: count: search.results_count }}
+          </p>
+        {%- endif -%}
+      </div>
+
+      {%- if search.results_count > 0 -%}
+        {%- comment -%} Products ── {%- endcomment -%}
+        {%- assign product_results = search.results | where: 'object_type', 'product' -%}
+        {%- if product_results.size > 0 -%}
+          <div class="vtx-search-page__group">
+            <h2 class="vtx-search-page__group-title">{{ 'search.products' | t }}</h2>
+            <ul class="vtx-product-grid vtx-product-grid--{{ section.settings.products_per_row }}" role="list">
+              {%- for product in product_results -%}
+                <li role="listitem" class="vtx-reveal vtx-reveal--delay-{{ forloop.index | modulo: 4 | plus: 1 }}">
+                  {%- render 'product-card', product: product, section: section -%}
+                </li>
+              {%- endfor -%}
+            </ul>
+          </div>
+        {%- endif -%}
+
+        {%- comment -%} Articles ── {%- endcomment -%}
+        {%- assign article_results = search.results | where: 'object_type', 'article' -%}
+        {%- if article_results.size > 0 -%}
+          <div class="vtx-search-page__group">
+            <h2 class="vtx-search-page__group-title">{{ 'search.articles' | t }}</h2>
+            <ul class="vtx-search-page__article-list" role="list">
+              {%- for article in article_results -%}
+                <li class="vtx-search-page__article vtx-reveal" role="listitem">
+                  <a href="{{ article.url }}" class="vtx-search-page__article-link">
+                    <h3 class="vtx-search-page__article-title">{{ article.title | escape }}</h3>
+                    {%- if article.excerpt != blank -%}
+                      <p class="vtx-body-sm" style="color:var(--vtx-text-muted);">{{ article.excerpt | strip_html | truncate: 120 }}</p>
+                    {%- endif -%}
+                  </a>
+                </li>
+              {%- endfor -%}
+            </ul>
+          </div>
+        {%- endif -%}
+
+        {%- comment -%} Pagination ── {%- endcomment -%}
+        {%- if paginate.pages > 1 -%}
+          <nav class="vtx-pagination" role="navigation" aria-label="{{ 'general.pagination.label' | t }}">
+            {%- if paginate.previous -%}
+              <a href="{{ paginate.previous.url }}" class="vtx-pagination__item">{% render 'icon', name: 'chevron-left', size: 16 %}</a>
+            {%- endif -%}
+            {%- for part in paginate.parts -%}
+              {%- if part.is_link -%}
+                <a href="{{ part.url }}" class="vtx-pagination__item">{{ part.title }}</a>
+              {%- elsif part.title == paginate.current_page -%}
+                <span class="vtx-pagination__item vtx-pagination__item--current" aria-current="page">{{ part.title }}</span>
+              {%- else -%}
+                <span class="vtx-pagination__item vtx-pagination__item--gap">&hellip;</span>
+              {%- endif -%}
+            {%- endfor -%}
+            {%- if paginate.next -%}
+              <a href="{{ paginate.next.url }}" class="vtx-pagination__item">{% render 'icon', name: 'chevron-right', size: 16 %}</a>
+            {%- endif -%}
+          </nav>
+        {%- endif -%}
+      {%- endif -%}
+    {%- endif -%}
+
+  </div>
+</section>
+
+{%- style -%}
+  .vtx-search-page__form-wrap { max-width: 64rem; margin: 0 auto 4rem; }
+  .vtx-search-page__form { display: flex; gap: 1rem; align-items: stretch; }
+  .vtx-search-page__header { display: flex; align-items: baseline; gap: 1.6rem; flex-wrap: wrap; margin-bottom: 3.2rem; }
+  .vtx-search-page__group { margin-bottom: 4.8rem; }
+  .vtx-search-page__group-title {
+    font-size: 1.2rem; font-weight: 700; letter-spacing: 0.12em;
+    text-transform: uppercase; color: var(--vtx-neon-primary);
+    margin-bottom: 2.4rem; padding-bottom: 0.8rem;
+    border-bottom: 1px solid var(--vtx-border-subtle);
+  }
+  .vtx-search-page__article-list { display: flex; flex-direction: column; gap: 1.2rem; }
+  .vtx-search-page__article { background: var(--vtx-bg-card); border: 1px solid var(--vtx-border-subtle); border-radius: 1rem; overflow: hidden; }
+  .vtx-search-page__article-link { display: block; padding: 2rem; text-decoration: none; transition: background 0.15s; }
+  .vtx-search-page__article-link:hover { background: rgba(0,255,136,0.04); }
+  .vtx-search-page__article-title { font-size: 1.6rem; font-weight: 600; color: var(--vtx-text-primary); margin-bottom: 0.6rem; }
+{%- endstyle -%}
+
+{%- endpaginate -%}
+
+{% schema %}
+{
+  "name": "Search results",
+  "settings": [
+    {
+      "type": "range",
+      "id": "results_per_page",
+      "min": 8,
+      "max": 48,
+      "step": 4,
+      "default": 24,
+      "label": "Results per page"
+    },
+    {
+      "type": "select",
+      "id": "products_per_row",
+      "label": "Products per row",
+      "options": [
+        { "value": "2", "label": "2" },
+        { "value": "3", "label": "3" },
+        { "value": "4", "label": "4" }
+      ],
+      "default": "3"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_quick_add",
+      "label": "Show quick add",
+      "default": true
+    }
+  ]
+}
+{% endschema %}

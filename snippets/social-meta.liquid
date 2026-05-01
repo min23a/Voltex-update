@@ -1,0 +1,112 @@
+{%- comment -%}
+  social-meta.liquid
+  Outputs Open Graph + Twitter Card meta tags.
+  All image URLs use https:// — required by Shopify review guidelines.
+  Called from layout/theme.liquid <head>.
+{%- endcomment -%}
+
+{%- liquid
+  assign og_title       = page_title | default: shop.name
+  assign og_description = page_description | default: shop.description | default: shop.name
+  assign og_url         = canonical_url | prepend: 'https:'
+  assign og_type        = 'website'
+  assign og_image       = ''
+  assign og_image_alt   = ''
+  assign og_image_width = 1200
+  assign og_image_height = 630
+-%}
+
+{%- if request.page_type == 'product' -%}
+  {%- assign og_type        = 'product' -%}
+  {%- assign og_title       = product.title | escape -%}
+  {%- assign og_description = product.description | strip_html | truncate: 300 -%}
+  {%- if product.featured_image -%}
+    {%- assign og_image       = product.featured_image | image_url: width: 1200 -%}
+    {%- assign og_image_alt   = product.featured_image.alt | default: product.title | escape -%}
+    {%- assign og_image_width = product.featured_image.width | at_most: 1200 -%}
+    {%- assign og_image_height= product.featured_image.height | at_most: 630 -%}
+  {%- endif -%}
+
+{%- elsif request.page_type == 'collection' -%}
+  {%- assign og_type        = 'website' -%}
+  {%- assign og_title       = collection.title | escape -%}
+  {%- assign og_description = collection.description | strip_html | truncate: 300 -%}
+  {%- if collection.image -%}
+    {%- assign og_image       = collection.image | image_url: width: 1200 -%}
+    {%- assign og_image_alt   = collection.image.alt | default: collection.title | escape -%}
+  {%- endif -%}
+
+{%- elsif request.page_type == 'article' -%}
+  {%- assign og_type        = 'article' -%}
+  {%- assign og_title       = article.title | escape -%}
+  {%- assign og_description = article.excerpt_or_content | strip_html | truncate: 300 -%}
+  {%- if article.image -%}
+    {%- assign og_image       = article.image | image_url: width: 1200 -%}
+    {%- assign og_image_alt   = article.image.alt | default: article.title | escape -%}
+  {%- endif -%}
+
+{%- elsif request.page_type == 'page' -%}
+  {%- assign og_title       = page.title | escape -%}
+  {%- assign og_description = page.content | strip_html | truncate: 300 -%}
+
+{%- endif -%}
+
+{%- comment -%} Fallback to shop logo if no page-specific image {%- endcomment -%}
+{%- if og_image == blank and settings.logo != blank -%}
+  {%- assign og_image     = settings.logo | image_url: width: 1200 -%}
+  {%- assign og_image_alt = shop.name | escape -%}
+{%- endif -%}
+
+{%- comment -%}
+  Force https:// on all OG image URLs.
+  image_url returns protocol-relative (//cdn.shopify.com/…).
+  Shopify review requires absolute https:// URLs.
+{%- endcomment -%}
+{%- if og_image != blank -%}
+  {%- assign og_image_https = og_image | prepend: 'https:' -%}
+{%- endif -%}
+
+{%- comment -%} ── Open Graph ── {%- endcomment -%}
+<meta property="og:site_name" content="{{ shop.name | escape }}">
+<meta property="og:type"      content="{{ og_type }}">
+<meta property="og:title"     content="{{ og_title }}">
+<meta property="og:url"       content="{{ og_url }}">
+
+{%- if og_description != blank -%}
+  <meta property="og:description" content="{{ og_description | escape }}">
+{%- endif -%}
+
+{%- if og_image_https != blank -%}
+  <meta property="og:image"       content="{{ og_image_https }}">
+  <meta property="og:image:secure_url" content="{{ og_image_https }}">
+  <meta property="og:image:width"  content="{{ og_image_width }}">
+  <meta property="og:image:height" content="{{ og_image_height }}">
+  {%- if og_image_alt != blank -%}
+    <meta property="og:image:alt" content="{{ og_image_alt }}">
+  {%- endif -%}
+{%- endif -%}
+
+{%- if request.page_type == 'product' -%}
+  <meta property="product:price:amount"   content="{{ product.price | money_without_currency }}">
+  <meta property="product:price:currency" content="{{ cart.currency.iso_code }}">
+{%- endif -%}
+
+{%- comment -%} ── Twitter Card ── {%- endcomment -%}
+<meta name="twitter:card"  content="summary_large_image">
+<meta name="twitter:title" content="{{ og_title }}">
+
+{%- if og_description != blank -%}
+  <meta name="twitter:description" content="{{ og_description | escape }}">
+{%- endif -%}
+
+{%- if og_image_https != blank -%}
+  <meta name="twitter:image"     content="{{ og_image_https }}">
+  {%- if og_image_alt != blank -%}
+    <meta name="twitter:image:alt" content="{{ og_image_alt }}">
+  {%- endif -%}
+{%- endif -%}
+
+{%- if settings.social_twitter_link != blank -%}
+  {%- assign twitter_handle = settings.social_twitter_link | split: '/' | last | prepend: '@' -%}
+  <meta name="twitter:site" content="{{ twitter_handle }}">
+{%- endif -%}

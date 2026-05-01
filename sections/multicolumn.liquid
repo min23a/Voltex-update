@@ -1,0 +1,265 @@
+{%- comment -%}
+  multicolumn.liquid
+  Flexible column grid. Each block: icon, heading, body, optional link.
+  Desktop: 2–5 columns. Mobile: 1–2.
+{%- endcomment -%}
+
+<section
+  class="vtx-multicolumn vtx-section color-{{ section.settings.color_scheme }}"
+  data-section-id="{{ section.id }}"
+>
+  <div class="vtx-container">
+
+    {%- if section.settings.heading != blank or section.settings.description != blank -%}
+      <div class="vtx-multicolumn__header vtx-reveal">
+        {%- if section.settings.eyebrow != blank -%}
+          <p class="vtx-eyebrow">{{ section.settings.eyebrow | escape }}</p>
+        {%- endif -%}
+        {%- if section.settings.heading != blank -%}
+          <h2 class="vtx-h2">{{ section.settings.heading | escape }}</h2>
+        {%- endif -%}
+        {%- if section.settings.description != blank -%}
+          <p class="vtx-body" style="margin-top:0.8rem;color:var(--vtx-text-muted);max-width:56rem;">{{ section.settings.description | escape }}</p>
+        {%- endif -%}
+      </div>
+    {%- endif -%}
+
+    {%- if section.blocks.size > 0 -%}
+      <ul
+        class="vtx-multicolumn__grid vtx-multicolumn__grid--{{ section.settings.columns }}"
+        style="text-align:{{ section.settings.column_alignment }};"
+        role="list"
+      >
+        {%- for block in section.blocks -%}
+          <li
+            class="vtx-multicolumn__item vtx-reveal vtx-reveal--delay-{{ forloop.index | modulo: 4 | plus: 1 }}"
+            role="listitem"
+            {{ block.shopify_attributes }}
+          >
+            {%- if block.settings.image != blank -%}
+              <div class="vtx-multicolumn__img-wrap">
+                <img
+                  src="{{ block.settings.image | image_url: width: 480 }}"
+                  alt="{{ block.settings.image.alt | default: block.settings.title | escape }}"
+                  width="{{ block.settings.image_width | default: 240 }}"
+                  height="auto"
+                  loading="lazy"
+                  class="vtx-multicolumn__img"
+                  style="max-width:{{ block.settings.image_width | default: 240 }}px;"
+                >
+              </div>
+            {%- elsif block.settings.icon != 'none' -%}
+              <div class="vtx-multicolumn__icon-wrap">
+                {%- render 'icon', name: block.settings.icon, size: 28, class: 'vtx-multicolumn__icon' -%}
+              </div>
+            {%- endif -%}
+
+            {%- if block.settings.title != blank -%}
+              <h3 class="vtx-multicolumn__title">{{ block.settings.title | escape }}</h3>
+            {%- endif -%}
+            {%- if block.settings.text != blank -%}
+              <div class="vtx-multicolumn__text rte">{{ block.settings.text }}</div>
+            {%- endif -%}
+            {%- if block.settings.link_label != blank -%}
+              <a href="{{ block.settings.link_url | default: '#' }}" class="vtx-multicolumn__link">
+                {{ block.settings.link_label | escape }}
+                {%- render 'icon', name: 'arrow-right', size: 14 -%}
+              </a>
+            {%- endif -%}
+          </li>
+        {%- endfor -%}
+      </ul>
+    {%- endif -%}
+
+  </div>
+</section>
+
+{%- style -%}
+  .vtx-multicolumn__header { text-align: center; margin-bottom: 4rem; }
+
+  .vtx-multicolumn__grid {
+    display: grid;
+    gap: var(--vtx-grid-gap, 2.4rem);
+    grid-template-columns: 1fr;
+  }
+  @media screen and (min-width: 750px) {
+    .vtx-multicolumn__grid--2 { grid-template-columns: repeat(2, 1fr); }
+    .vtx-multicolumn__grid--3 { grid-template-columns: repeat(3, 1fr); }
+    .vtx-multicolumn__grid--4 { grid-template-columns: repeat(4, 1fr); }
+    .vtx-multicolumn__grid--5 { grid-template-columns: repeat(5, 1fr); }
+  }
+
+  .vtx-multicolumn__item {
+    display: flex;
+    flex-direction: column;
+    gap: 1.2rem;
+  }
+
+  .vtx-multicolumn__icon-wrap {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 5.6rem;
+    height: 5.6rem;
+    background: rgba(0,255,136,0.08);
+    border: 1px solid var(--vtx-border-subtle);
+    border-radius: 1.2rem;
+    color: var(--vtx-neon-primary);
+    flex-shrink: 0;
+  }
+  .vtx-multicolumn__img-wrap { margin-bottom: 0.4rem; }
+  .vtx-multicolumn__img { border-radius: 0.8rem; }
+
+  .vtx-multicolumn__title {
+    font-size: 1.8rem;
+    font-weight: 700;
+    color: var(--vtx-text-primary);
+    line-height: 1.3;
+  }
+  .vtx-multicolumn__text {
+    font-size: 1.5rem;
+    color: var(--vtx-text-secondary);
+    line-height: 1.65;
+    flex: 1;
+  }
+  .vtx-multicolumn__link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    font-size: 1.4rem;
+    font-weight: 600;
+    color: var(--vtx-neon-secondary);
+    text-decoration: none;
+    margin-top: auto;
+    transition: gap 0.15s;
+  }
+  .vtx-multicolumn__link:hover { gap: 0.8rem; }
+{%- endstyle -%}
+
+{% schema %}
+{
+  "name": "Multicolumn",
+  "class": "vtx-section-multicolumn",
+  "settings": [
+    {
+      "type": "text",
+      "id": "eyebrow",
+      "label": "Eyebrow text"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Why choose us"
+    },
+    {
+      "type": "text",
+      "id": "description",
+      "label": "Description"
+    },
+    {
+      "type": "select",
+      "id": "columns",
+      "label": "Columns on desktop",
+      "options": [
+        { "value": "2", "label": "2" },
+        { "value": "3", "label": "3" },
+        { "value": "4", "label": "4" },
+        { "value": "5", "label": "5" }
+      ],
+      "default": "3"
+    },
+    {
+      "type": "select",
+      "id": "column_alignment",
+      "label": "Column content alignment",
+      "options": [
+        { "value": "left",   "label": "Left" },
+        { "value": "center", "label": "Center" }
+      ],
+      "default": "left"
+    },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Color scheme",
+      "default": "scheme-2"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "column",
+      "name": "Column",
+      "settings": [
+        {
+          "type": "select",
+          "id": "icon",
+          "label": "Icon",
+          "options": [
+            { "value": "none",      "label": "None" },
+            { "value": "lightning", "label": "Lightning" },
+            { "value": "shield",    "label": "Shield" },
+            { "value": "truck",     "label": "Shipping" },
+            { "value": "check",     "label": "Check" },
+            { "value": "star",      "label": "Star" },
+            { "value": "cpu",       "label": "Tech" },
+            { "value": "gift",      "label": "Gift" },
+            { "value": "lock",      "label": "Lock" },
+            { "value": "heart",     "label": "Heart" },
+            { "value": "refresh",   "label": "Refresh" }
+          ],
+          "default": "lightning"
+        },
+        {
+          "type": "image_picker",
+          "id": "image",
+          "label": "Image (overrides icon)"
+        },
+        {
+          "type": "range",
+          "id": "image_width",
+          "min": 40,
+          "max": 300,
+          "step": 10,
+          "default": 80,
+          "unit": "px",
+          "label": "Image width"
+        },
+        {
+          "type": "text",
+          "id": "title",
+          "label": "Heading",
+          "default": "Feature title"
+        },
+        {
+          "type": "richtext",
+          "id": "text",
+          "label": "Description",
+          "default": "<p>Add a short description for this feature or benefit.</p>"
+        },
+        {
+          "type": "text",
+          "id": "link_label",
+          "label": "Link label"
+        },
+        {
+          "type": "url",
+          "id": "link_url",
+          "label": "Link"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Multicolumn",
+      "settings": { "heading": "Why choose us", "columns": "3" },
+      "blocks": [
+        { "type": "column", "settings": { "icon": "lightning", "title": "Fast performance",  "text": "<p>Built for speed and reliability under any conditions.</p>" } },
+        { "type": "column", "settings": { "icon": "shield",    "title": "Secure by design",  "text": "<p>Every component engineered with safety in mind.</p>" } },
+        { "type": "column", "settings": { "icon": "truck",     "title": "Free shipping",      "text": "<p>Complimentary shipping on all orders over $50.</p>" } }
+      ]
+    }
+  ]
+}
+{% endschema %}

@@ -1,0 +1,495 @@
+{%- comment -%}
+  site-footer.liquid
+  Full footer: brand column, nav link columns, social icons,
+  payment type icons, copyright, back-to-top button.
+  All vtx- prefixed. No Dawn classes.
+{%- endcomment -%}
+
+<footer class="vtx-footer" role="contentinfo" aria-label="{{ 'sections.footer.overview' | t }}">
+
+  {%- comment -%} ── Neon top border ── {%- endcomment -%}
+  <div class="vtx-footer__accent-line" aria-hidden="true"></div>
+
+  <div class="vtx-footer__main vtx-container">
+    <div class="vtx-footer__grid">
+
+      {%- comment -%} ── Brand column ── {%- endcomment -%}
+      <div class="vtx-footer__brand">
+        {%- if settings.logo != blank -%}
+          <a href="{{ routes.root_url }}" class="vtx-footer__logo-link" aria-label="{{ shop.name | escape }}">
+            <img
+              src="{{ settings.logo | image_url: width: 240 }}"
+              srcset="{{ settings.logo | image_url: width: 120 }} 120w, {{ settings.logo | image_url: width: 240 }} 240w"
+              sizes="120px"
+              alt="{{ shop.name | escape }}"
+              width="120"
+              height="{{ settings.logo.height | times: 120 | divided_by: settings.logo.width }}"
+              loading="lazy"
+              class="vtx-footer__logo"
+            >
+          </a>
+        {%- else -%}
+          <a href="{{ routes.root_url }}" class="vtx-footer__logo-text" aria-label="{{ shop.name | escape }}">
+            {{ shop.name | escape }}
+          </a>
+        {%- endif -%}
+
+        {%- if settings.brand_description != blank -%}
+          <div class="vtx-footer__brand-desc">{{ settings.brand_description }}</div>
+        {%- endif -%}
+
+        {%- comment -%} Social icons {%- endcomment -%}
+        {%- liquid
+          assign social_links = ''
+          if settings.social_instagram_link != blank
+            assign social_links = social_links | append: 'instagram,'
+          endif
+          if settings.social_facebook_link != blank
+            assign social_links = social_links | append: 'facebook,'
+          endif
+          if settings.social_twitter_link != blank
+            assign social_links = social_links | append: 'twitter,'
+          endif
+          if settings.social_youtube_link != blank
+            assign social_links = social_links | append: 'youtube,'
+          endif
+          if settings.social_tiktok_link != blank
+            assign social_links = social_links | append: 'tiktok,'
+          endif
+          if settings.social_pinterest_link != blank
+            assign social_links = social_links | append: 'pinterest,'
+          endif
+          if settings.social_snapchat_link != blank
+            assign social_links = social_links | append: 'snapchat,'
+          endif
+        -%}
+
+        {%- if social_links != blank -%}
+          <div class="vtx-footer__social" role="list" aria-label="{{ 'general.social.links' | t | default: 'Social media' }}">
+            {%- if settings.social_instagram_link != blank -%}
+              <a href="{{ settings.social_instagram_link }}" class="vtx-footer__social-link" aria-label="{{ 'general.social.links.instagram' | t }}" target="_blank" rel="noopener noreferrer me" role="listitem">
+                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false"><rect x="2" y="2" width="20" height="20" rx="5" ry="5" stroke="currentColor" stroke-width="2"/><path d="M16 11.37A4 4 0 1112.63 8 4 4 0 0116 11.37z" stroke="currentColor" stroke-width="2" fill="none"/><line x1="17.5" y1="6.5" x2="17.51" y2="6.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+              </a>
+            {%- endif -%}
+            {%- if settings.social_facebook_link != blank -%}
+              <a href="{{ settings.social_facebook_link }}" class="vtx-footer__social-link" aria-label="{{ 'general.social.links.facebook' | t }}" target="_blank" rel="noopener noreferrer me" role="listitem">
+                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false"><path d="M18 2h-3a5 5 0 00-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 011-1h3z" stroke="currentColor" stroke-width="2" fill="none" stroke-linejoin="round"/></svg>
+              </a>
+            {%- endif -%}
+            {%- if settings.social_twitter_link != blank -%}
+              <a href="{{ settings.social_twitter_link }}" class="vtx-footer__social-link" aria-label="{{ 'general.social.links.twitter' | t }}" target="_blank" rel="noopener noreferrer me" role="listitem">
+                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
+              </a>
+            {%- endif -%}
+            {%- if settings.social_youtube_link != blank -%}
+              <a href="{{ settings.social_youtube_link }}" class="vtx-footer__social-link" aria-label="{{ 'general.social.links.youtube' | t }}" target="_blank" rel="noopener noreferrer me" role="listitem">
+                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false"><path d="M22.54 6.42a2.78 2.78 0 00-1.95-1.96C18.88 4 12 4 12 4s-6.88 0-8.59.46a2.78 2.78 0 00-1.95 1.96A29 29 0 001 12a29 29 0 00.46 5.58A2.78 2.78 0 003.41 19.6C5.12 20 12 20 12 20s6.88 0 8.59-.46a2.78 2.78 0 001.95-1.95A29 29 0 0023 12a29 29 0 00-.46-5.58z" stroke="currentColor" stroke-width="2" fill="none"/><polygon points="9.75 15.02 15.5 12 9.75 8.98 9.75 15.02" fill="currentColor"/></svg>
+              </a>
+            {%- endif -%}
+            {%- if settings.social_tiktok_link != blank -%}
+              <a href="{{ settings.social_tiktok_link }}" class="vtx-footer__social-link" aria-label="{{ 'general.social.links.tiktok' | t }}" target="_blank" rel="noopener noreferrer me" role="listitem">
+                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><path d="M19.59 6.69a4.83 4.83 0 01-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 01-2.88 2.5 2.89 2.89 0 01-2.89-2.89 2.89 2.89 0 012.89-2.89c.28 0 .54.04.79.1V9.01a6.33 6.33 0 00-.79-.05 6.34 6.34 0 00-6.34 6.34 6.34 6.34 0 006.34 6.34 6.34 6.34 0 006.33-6.34V8.75a8.18 8.18 0 004.78 1.52V6.82a4.85 4.85 0 01-1.01-.13z"/></svg>
+              </a>
+            {%- endif -%}
+            {%- if settings.social_pinterest_link != blank -%}
+              <a href="{{ settings.social_pinterest_link }}" class="vtx-footer__social-link" aria-label="{{ 'general.social.links.pinterest' | t }}" target="_blank" rel="noopener noreferrer me" role="listitem">
+                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false"><path d="M12 2a10 10 0 00-3.76 19.29c-.04-.94-.01-2.07.23-3.09l1.68-7.12s-.43-.86-.43-2.12c0-1.99 1.15-3.47 2.59-3.47 1.22 0 1.81.92 1.81 2.02 0 1.23-.78 3.07-1.19 4.78-.34 1.43.71 2.59 2.1 2.59 2.52 0 4.22-3.24 4.22-7.08 0-2.92-1.97-5.11-5.55-5.11a6.34 6.34 0 00-6.61 6.42c0 1.16.33 1.98.85 2.61a.33.33 0 01.08.32c-.09.36-.28 1.43-.32 1.63-.05.26-.2.31-.46.19-1.73-.71-2.54-2.61-2.54-4.74C5.5 7.82 8.63 4 13.54 4c3.98 0 6.6 2.9 6.6 6.01 0 4.13-2.3 7.23-5.67 7.23-1.14 0-2.22-.62-2.58-1.32l-.74 2.76c-.23.87-.68 1.74-1.09 2.42A10 10 0 0012 22a10 10 0 000-20z" fill="currentColor"/></svg>
+              </a>
+            {%- endif -%}
+          </div>
+        {%- endif -%}
+      </div>
+
+      {%- comment -%} ── Nav columns from blocks ── {%- endcomment -%}
+      {%- for block in section.blocks -%}
+        {%- if block.type == 'link_list' -%}
+          <div class="vtx-footer__col" {{ block.shopify_attributes }}>
+            {%- if block.settings.heading != blank -%}
+              <h3 class="vtx-footer__col-heading">{{ block.settings.heading | escape }}</h3>
+            {%- endif -%}
+            {%- if block.settings.menu != blank -%}
+              <ul class="vtx-footer__col-list" role="list">
+                {%- for link in linklists[block.settings.menu].links -%}
+                  <li role="listitem">
+                    <a href="{{ link.url }}" class="vtx-footer__col-link">
+                      {{ link.title | escape }}
+                    </a>
+                  </li>
+                {%- endfor -%}
+              </ul>
+            {%- endif -%}
+          </div>
+
+        {%- elsif block.type == 'text' -%}
+          <div class="vtx-footer__col" {{ block.shopify_attributes }}>
+            {%- if block.settings.heading != blank -%}
+              <h3 class="vtx-footer__col-heading">{{ block.settings.heading | escape }}</h3>
+            {%- endif -%}
+            {%- if block.settings.text != blank -%}
+              <div class="vtx-footer__col-text">{{ block.settings.text }}</div>
+            {%- endif -%}
+          </div>
+
+        {%- elsif block.type == 'image' -%}
+          <div class="vtx-footer__col" {{ block.shopify_attributes }}>
+            {%- if block.settings.heading != blank -%}
+              <h3 class="vtx-footer__col-heading">{{ block.settings.heading | escape }}</h3>
+            {%- endif -%}
+            {%- if block.settings.image != blank -%}
+              <img
+                src="{{ block.settings.image | image_url: width: 320 }}"
+                alt="{{ block.settings.image.alt | default: shop.name | escape }}"
+                width="{{ block.settings.image_width | default: 160 }}"
+                height="auto"
+                loading="lazy"
+                class="vtx-footer__col-image"
+                style="width:{{ block.settings.image_width | default: 160 }}px;max-width:100%;"
+              >
+            {%- endif -%}
+          </div>
+        {%- endif -%}
+      {%- endfor -%}
+
+    </div>
+  </div>
+
+  {%- comment -%} ── Bottom bar ── {%- endcomment -%}
+  <div class="vtx-footer__bottom">
+    <div class="vtx-footer__bottom-inner vtx-container">
+
+      <p class="vtx-footer__copyright">
+        {{ 'sections.footer.copyright' | t: year: 'now' | date: '%Y', shop_name: shop.name }}
+        {%- if section.settings.show_powered_by -%}
+          &nbsp;&bull;&nbsp;
+          {{ 'sections.footer.powered_by_shopify_html' | t: shopify: '<a href="https://www.shopify.com" target="_blank" rel="noopener noreferrer">Shopify</a>' }}
+        {%- endif -%}
+      </p>
+
+      {%- if section.settings.show_payment_icons -%}
+        <div class="vtx-footer__payment" aria-label="{{ 'sections.footer.payment_types' | t }}">
+          {%- for type in shop.enabled_payment_types -%}
+            {{ type | payment_type_svg_tag: class: 'vtx-footer__payment-icon' }}
+          {%- endfor -%}
+        </div>
+      {%- endif -%}
+
+    </div>
+  </div>
+
+  {%- comment -%} ── Back to top ── {%- endcomment -%}
+  {%- if section.settings.show_back_to_top -%}
+    <button
+      class="vtx-back-to-top"
+      data-vtx-back-to-top
+      aria-label="Back to top"
+      type="button"
+      hidden
+    >
+      {%- render 'icon', name: 'chevron-up', size: 20 -%}
+    </button>
+  {%- endif -%}
+
+</footer>
+
+{%- style -%}
+  .vtx-footer {
+    position: relative;
+    background: var(--vtx-bg-surface);
+    border-top: 1px solid var(--vtx-border-subtle);
+    margin-top: var(--vtx-section-spacing, 0px);
+  }
+  .vtx-footer__accent-line {
+    position: absolute;
+    top: -1px;
+    left: 0;
+    right: 0;
+    height: 1px;
+    background: var(--vtx-gradient-neon);
+  }
+  .vtx-footer__main {
+    padding-block: 5.6rem 4rem;
+  }
+  .vtx-footer__grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 4rem 3rem;
+  }
+  @media screen and (min-width: 750px) {
+    .vtx-footer__grid {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+  @media screen and (min-width: 990px) {
+    .vtx-footer__grid {
+      grid-template-columns: 2fr repeat({{ section.blocks.size | at_least: 1 | at_most: 4 }}, 1fr);
+    }
+  }
+
+  /* Brand column */
+  .vtx-footer__logo-link { display: inline-block; margin-bottom: 1.6rem; }
+  .vtx-footer__logo { width: 12rem; height: auto; display: block; }
+  .vtx-footer__logo-text {
+    display: inline-block;
+    font-family: var(--vtx-font-heading-family);
+    font-size: 2.4rem;
+    font-weight: 800;
+    background: var(--vtx-gradient-neon);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    text-decoration: none;
+    margin-bottom: 1.6rem;
+  }
+  .vtx-footer__brand-desc {
+    font-size: 1.4rem;
+    line-height: 1.65;
+    color: var(--vtx-text-muted);
+    margin-bottom: 2rem;
+    max-width: 30rem;
+  }
+  .vtx-footer__brand-desc p { margin: 0 0 0.8em; }
+
+  /* Social icons */
+  .vtx-footer__social {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.8rem;
+  }
+  .vtx-footer__social-link {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 3.6rem;
+    height: 3.6rem;
+    color: var(--vtx-text-muted);
+    background: var(--vtx-bg-elevated);
+    border: 1px solid var(--vtx-border-subtle);
+    border-radius: 0.8rem;
+    text-decoration: none;
+    transition: color 0.15s, border-color 0.15s, box-shadow 0.15s;
+  }
+  .vtx-footer__social-link:hover {
+    color: var(--vtx-neon-primary);
+    border-color: var(--vtx-border-default);
+    box-shadow: 0 0 12px rgba(0, 255, 136, 0.2);
+  }
+
+  /* Nav columns */
+  .vtx-footer__col-heading {
+    font-family: var(--vtx-font-heading-family);
+    font-size: 1.2rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--vtx-neon-primary);
+    margin-bottom: 1.6rem;
+  }
+  .vtx-footer__col-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.8rem;
+  }
+  .vtx-footer__col-link {
+    font-size: 1.4rem;
+    color: var(--vtx-text-muted);
+    text-decoration: none;
+    transition: color 0.12s;
+  }
+  .vtx-footer__col-link:hover { color: var(--vtx-text-primary); }
+  .vtx-footer__col-text {
+    font-size: 1.4rem;
+    line-height: 1.65;
+    color: var(--vtx-text-muted);
+  }
+  .vtx-footer__col-text p { margin: 0 0 0.8em; }
+  .vtx-footer__col-text a { color: var(--vtx-neon-secondary); }
+
+  /* Bottom bar */
+  .vtx-footer__bottom {
+    border-top: 1px solid var(--vtx-border-subtle);
+  }
+  .vtx-footer__bottom-inner {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.2rem;
+    padding-block: 1.8rem;
+  }
+  .vtx-footer__copyright {
+    font-size: 1.2rem;
+    color: var(--vtx-text-muted);
+  }
+  .vtx-footer__copyright a { color: var(--vtx-text-muted); }
+
+  /* Payment icons */
+  .vtx-footer__payment {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+    align-items: center;
+  }
+  .vtx-footer__payment-icon {
+    height: 2.4rem;
+    width: auto;
+    border-radius: 0.3rem;
+    opacity: 0.7;
+    transition: opacity 0.15s;
+  }
+  .vtx-footer__payment-icon:hover { opacity: 1; }
+
+  /* Back to top */
+  .vtx-back-to-top {
+    position: fixed;
+    bottom: 2.4rem;
+    right: 2.4rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 4.4rem;
+    height: 4.4rem;
+    background: var(--vtx-bg-elevated);
+    border: 1px solid var(--vtx-border-default);
+    border-radius: 0.8rem;
+    color: var(--vtx-neon-primary);
+    cursor: pointer;
+    z-index: var(--voltex-z-raised, 10);
+    box-shadow: 0 4px 16px rgba(0,0,0,0.4), 0 0 12px rgba(0,255,136,0.12);
+    transition: transform 0.2s, box-shadow 0.2s;
+  }
+  .vtx-back-to-top:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 8px 24px rgba(0,0,0,0.5), 0 0 20px rgba(0,255,136,0.25);
+  }
+{%- endstyle -%}
+
+{%- if section.settings.show_back_to_top -%}
+  <script>
+    (function () {
+      var btn = document.querySelector('[data-vtx-back-to-top]');
+      if (!btn) return;
+      window.addEventListener('scroll', function () {
+        btn.hidden = window.scrollY < 400;
+      }, { passive: true });
+      btn.addEventListener('click', function () {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      });
+    })();
+  </script>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "Footer",
+  "class": "vtx-section-footer",
+  "max_blocks": 4,
+  "settings": [
+    {
+      "type": "checkbox",
+      "id": "show_payment_icons",
+      "label": "Show payment icons",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_powered_by",
+      "label": "Show Powered by Shopify",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_back_to_top",
+      "label": "Show back-to-top button",
+      "default": true
+    },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Color scheme",
+      "default": "scheme-1"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "link_list",
+      "name": "Navigation column",
+      "settings": [
+        {
+          "type": "text",
+          "id": "heading",
+          "label": "Heading",
+          "default": "Quick links"
+        },
+        {
+          "type": "link_list",
+          "id": "menu",
+          "label": "Menu",
+          "default": "footer"
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "name": "Text",
+      "settings": [
+        {
+          "type": "text",
+          "id": "heading",
+          "label": "Heading",
+          "default": "About us"
+        },
+        {
+          "type": "richtext",
+          "id": "text",
+          "label": "Text",
+          "default": "<p>Add your store details, policies, or other information here.</p>"
+        }
+      ]
+    },
+    {
+      "type": "image",
+      "name": "Image",
+      "settings": [
+        {
+          "type": "text",
+          "id": "heading",
+          "label": "Heading"
+        },
+        {
+          "type": "image_picker",
+          "id": "image",
+          "label": "Image"
+        },
+        {
+          "type": "range",
+          "id": "image_width",
+          "min": 50,
+          "max": 300,
+          "step": 10,
+          "default": 160,
+          "unit": "px",
+          "label": "Image width"
+        }
+      ]
+    }
+  ],
+  "default": {
+    "blocks": [
+      {
+        "type": "link_list",
+        "settings": {
+          "heading": "Shop",
+          "menu": "main-menu"
+        }
+      },
+      {
+        "type": "link_list",
+        "settings": {
+          "heading": "Help",
+          "menu": "footer"
+        }
+      }
+    ]
+  }
+}
+{% endschema %}

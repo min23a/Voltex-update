@@ -1,0 +1,175 @@
+<section class="vtx-customer vtx-section" data-section-id="{{ section.id }}">
+  <div class="vtx-container vtx-container--narrow">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:2.4rem;flex-wrap:wrap;gap:1rem;">
+      <h1 class="vtx-h2">{{ 'customer.addresses.title' | t }}</h1>
+      <button
+        class="vtx-btn vtx-btn--primary vtx-btn--sm"
+        type="button"
+        data-vtx-add-address>{{ 'customer.addresses.add_new' | t }}</button>
+    </div>
+
+    <div
+      id="vtx-new-address"
+      class="vtx-customer__address-form-wrap"
+      hidden>
+      <div class="vtx-customer__card" style="margin-bottom:2.4rem;">
+        <h2 class="vtx-h4">{{ 'customer.addresses.add_new' | t }}</h2>
+        {%- form 'customer_address'
+          , customer.new_address -%}
+          {%- render 'address-form'
+            , form: form -%}
+          <button type="submit" class="vtx-btn vtx-btn--primary">{{ 'customer.addresses.add' | t }}</button>
+        {%- endform -%}
+      </div>
+    </div>
+
+    {%- for address in customer.addresses -%}
+      <div class="vtx-customer__address-item vtx-reveal" id="address-{{ address.id }}">
+        <address style="font-style:normal;font-size:1.5rem;line-height:1.7;color:var(--vtx-text-secondary);">
+          {{ address.formatted | newline_to_br }}
+          {%- if address == customer.default_address -%}
+            <span class="vtx-badge vtx-badge--primary" style="margin-top:.8rem;display:inline-flex;">{{ 'customer.addresses.default' | t }}</span>
+          {%- endif -%}
+        </address>
+        <div style="display:flex;gap:.8rem;margin-top:1.2rem;">
+          <button
+            class="vtx-btn vtx-btn--ghost vtx-btn--sm"
+            type="button"
+            data-vtx-edit-address="{{ address.id }}">{{ 'customer.addresses.edit' | t }}</button>
+          {%- form 'customer_address'
+            , address -%}
+            <button
+              type="submit"
+              name="_method"
+              value="delete"
+              class="vtx-btn vtx-btn--ghost vtx-btn--sm"
+              style="color:#FF2D78;"
+              onclick="return confirm('{{ 'customer.addresses.confirm_delete' | t }}')">{{ 'customer.addresses.delete' | t }}</button>
+          {%- endform -%}
+        </div>
+        <div
+          id="edit-{{ address.id }}"
+          class="vtx-customer__card"
+          style="margin-top:1.6rem;"
+          hidden>
+          {%- form 'customer_address'
+            , address -%}
+            {%- render 'address-form'
+              , form: form -%}
+            <button type="submit" class="vtx-btn vtx-btn--primary">{{ 'customer.addresses.update' | t }}</button>
+          {%- endform -%}
+        </div>
+      </div>
+    {%- else -%}
+      <p class="vtx-body" style="color:var(--vtx-text-muted);">{{ 'customer.addresses.none' | t }}</p>
+    {%- endfor -%}
+
+  </div>
+</section>
+{%- style -%}
+  .vtx-customer__card {
+    max-width: 46rem;
+    margin-inline: auto;
+    background: var(--vtx-bg-card);
+    border: 1px solid var(--vtx-border-subtle);
+    border-radius: 1.6rem;
+    padding: 3.2rem;
+    display: flex;
+    flex-direction: column;
+    gap: 1.8rem;
+  }
+  .vtx-customer__errors {
+    color: #FF2D78;
+    font-size: 1.4rem;
+    padding: 1rem 1.4rem;
+    background: rgba(255, 45, 120, 0.08);
+    border: 1px solid rgba(255, 45, 120, 0.28);
+    border-radius: 0.8rem;
+  }
+  .vtx-customer__success {
+    color: var(--vtx-neon-primary);
+    font-size: 1.4rem;
+    padding: 1rem 1.4rem;
+    background: rgba(0, 255, 136, 0.07);
+    border: 1px solid rgba(0, 255, 136, 0.2);
+    border-radius: 0.8rem;
+  }
+  .vtx-customer__submit {
+    width: 100%;
+    justify-content: center;
+  }
+  .vtx-customer__alt-link {
+    font-size: 1.4rem;
+    color: var(--vtx-text-muted);
+    text-align: center;
+  }
+  .vtx-customer__alt-link a {
+    color: var(--vtx-neon-secondary);
+  }
+  .vtx-customer__table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 1.4rem;
+  }
+  .vtx-customer__table th {
+    text-align: left;
+    padding: 0.8rem 1rem;
+    font-size: 1.1rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--vtx-text-muted);
+    border-bottom: 1px solid var(--vtx-border-subtle);
+  }
+  .vtx-customer__table td {
+    padding: 1.2rem 1rem;
+    border-bottom: 1px solid var(--vtx-border-subtle);
+    color: var(--vtx-text-secondary);
+  }
+  .vtx-customer__table tr:last-child td {
+    border-bottom: none;
+  }
+  .vtx-customer__table a {
+    color: var(--vtx-neon-secondary);
+  }
+{%- endstyle -%}
+{%- style -%}
+  .vtx-customer__address-item {
+    background: var(--vtx-bg-card);
+    border: 1px solid var(--vtx-border-subtle);
+    border-radius: 1.2rem;
+    padding: 2rem;
+    margin-bottom: 1.6rem;
+  }
+  .vtx-customer__address-form-wrap .vtx-customer__card {
+    background: var(--vtx-bg-elevated);
+  }
+{%- endstyle -%}
+<script>
+  (function(){
+  var addBtn=document.querySelector('[data-vtx-add-address]');
+  var newForm=document.getElementById('vtx-new-address');
+  if(addBtn&&newForm)addBtn.addEventListener('click',function(){newForm.hidden=!newForm.hidden;});
+  document.querySelectorAll('[data-vtx-edit-address]').forEach(function(btn){
+    btn.addEventListener('click',function(){
+      var id=btn.dataset.vtxEditAddress;
+      var panel=document.getElementById('edit-'+id);
+      if(panel)panel.hidden=!panel.hidden;
+    });
+  });
+  })();
+</script>
+
+{% schema %}
+  {
+    "name": "Customer addresses",
+    "settings": [
+      {
+        "type": "color_scheme",
+        "id": "color_scheme",
+        "label": "Color scheme",
+        "default": "scheme-1"
+      }
+    ]
+  }
+{% endschema %}

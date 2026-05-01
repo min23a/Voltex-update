@@ -1,0 +1,116 @@
+{% schema %}
+{
+  "name": "Rich text",
+  "class": "vtx-section-rich-text",
+  "settings": [
+    {
+      "type": "select",
+      "id": "text_alignment",
+      "label": "Text alignment",
+      "options": [
+        { "value": "left",   "label": "Left" },
+        { "value": "center", "label": "Center" }
+      ],
+      "default": "center"
+    },
+    {
+      "type": "text",
+      "id": "eyebrow",
+      "label": "Eyebrow text"
+    },
+    {
+      "type": "richtext",
+      "id": "heading",
+      "label": "Heading"
+    },
+    {
+      "type": "richtext",
+      "id": "content",
+      "label": "Content",
+      "default": "<p>Use this section to share information about your brand or products.</p>"
+    },
+    {
+      "type": "text",
+      "id": "button_label",
+      "label": "Button label"
+    },
+    {
+      "type": "url",
+      "id": "button_url",
+      "label": "Button link"
+    },
+    {
+      "type": "select",
+      "id": "button_style",
+      "label": "Button style",
+      "options": [
+        { "value": "primary", "label": "Primary" },
+        { "value": "outline", "label": "Outline" }
+      ],
+      "default": "primary"
+    },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Color scheme",
+      "default": "scheme-1"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Rich text",
+      "settings": {
+        "content": "<p>Use this section to share information about your brand or products.</p>"
+      }
+    }
+  ]
+}
+{% endschema %}
+
+<section
+  class="vtx-rich-text vtx-section color-{{ section.settings.color_scheme }}"
+  data-section-id="{{ section.id }}"
+>
+  <div class="vtx-container vtx-container--narrow">
+    <div class="vtx-rich-text__inner vtx-reveal" style="text-align:{{ section.settings.text_alignment }};">
+
+      {%- if section.settings.eyebrow != blank -%}
+        <p class="vtx-eyebrow{% if section.settings.text_alignment == 'center' %} vtx-eyebrow--center{% endif %}">
+          {{ section.settings.eyebrow | escape }}
+        </p>
+      {%- endif -%}
+
+      {%- if section.settings.heading != blank -%}
+        <div class="vtx-rich-text__heading vtx-h2">{{ section.settings.heading }}</div>
+      {%- endif -%}
+
+      {%- if section.settings.content != blank -%}
+        <div class="vtx-rich-text__content rte">{{ section.settings.content }}</div>
+      {%- endif -%}
+
+      {%- if section.settings.button_label != blank -%}
+        <a
+          href="{{ section.settings.button_url | default: '#' }}"
+          class="vtx-btn {% if section.settings.button_style == 'outline' %}vtx-btn--outline{% else %}vtx-btn--primary{% endif %} vtx-rich-text__btn"
+        >
+          {{ section.settings.button_label | escape }}
+        </a>
+      {%- endif -%}
+
+    </div>
+  </div>
+</section>
+
+{%- style -%}
+  .vtx-rich-text__inner {
+    display: flex; flex-direction: column;
+    align-items: {% if section.settings.text_alignment == 'center' %}center{% else %}flex-start{% endif %};
+    gap: 2rem;
+    max-width: 72rem;
+    {% if section.settings.text_alignment == 'center' %}margin-inline: auto;{% endif %}
+  }
+  .vtx-rich-text__heading { color: var(--vtx-text-primary); }
+  .vtx-rich-text__content { color: var(--vtx-text-secondary); font-size: 1.6rem; line-height: 1.7; }
+  .vtx-eyebrow--center::before { display: none; }
+  .vtx-eyebrow--center { justify-content: center; }
+{%- endstyle -%}

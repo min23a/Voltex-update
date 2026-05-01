@@ -1,0 +1,173 @@
+<section class="vtx-customer vtx-section" data-section-id="{{ section.id }}">
+  <div class="vtx-container">
+    <div class="vtx-customer__account-header vtx-reveal">
+      <h1 class="vtx-h2">{{ 'customer.account.title' | t }}</h1>
+      <a href="{{ routes.account_logout_url }}" class="vtx-btn vtx-btn--ghost vtx-btn--sm">{{ 'customer.account.logout' | t }}</a>
+    </div>
+    <div class="vtx-customer__account-grid">
+      <div>
+        <h2 class="vtx-h4" style="margin-bottom:1.6rem;">{{ 'customer.orders.title' | t }}</h2>
+        {%- if customer.orders.size > 0 -%}
+          <table class="vtx-customer__table">
+            <thead>
+              <tr>
+                <th>{{ 'customer.orders.order_number' | t }}</th>
+                <th>{{ 'customer.orders.date' | t }}</th>
+                <th>{{ 'customer.orders.payment_status' | t }}</th>
+                <th>{{ 'customer.orders.fulfillment_status' | t }}</th>
+                <th>{{ 'customer.orders.total' | t }}</th>
+              </tr>
+            </thead>
+            <tbody>
+              {%- for order in customer.orders -%}
+                <tr>
+                  <td>
+                    <a href="{{ order.customer_url }}">{{ order.name | escape }}</a>
+                  </td>
+                  <td>{{ order.created_at | date: '%B %d, %Y' }}</td>
+                  <td>{{ order.financial_status_label | escape }}</td>
+                  <td>{{ order.fulfillment_status_label | escape }}</td>
+                  <td>{{ order.total_price | money }}</td>
+                </tr>
+              {%- endfor -%}
+            </tbody>
+          </table>
+        {%- else -%}
+          <p class="vtx-body" style="color:var(--vtx-text-muted);">{{ 'customer.orders.none' | t }}</p>
+        {%- endif -%}
+      </div>
+      <aside class="vtx-customer__account-sidebar">
+        <div class="vtx-customer__address-card">
+          <h2 class="vtx-h4" style="margin-bottom:1.2rem;">{{ 'customer.account.details' | t }}</h2>
+          <p class="vtx-body-sm">{{ customer.name | escape }}</p>
+          <p class="vtx-body-sm" style="color:var(--vtx-text-muted);">{{ customer.email | escape }}</p>
+        </div>
+        {%- if customer.default_address -%}
+          <div class="vtx-customer__address-card">
+            <h2 class="vtx-h4" style="margin-bottom:1.2rem;">{{ 'customer.account.shipping_address' | t }}</h2>
+            <address style="font-style:normal;font-size:1.4rem;color:var(--vtx-text-muted);line-height:1.7;">
+              {{ customer.default_address.formatted | newline_to_br }}
+            </address>
+          </div>
+        {%- endif -%}
+        <a
+          href="{{ routes.account_addresses_url }}"
+          class="vtx-btn vtx-btn--outline vtx-btn--sm"
+          style="width:100%;justify-content:center;">{{ 'customer.addresses.title' | t }}</a>
+      </aside>
+    </div>
+  </div>
+</section>
+{%- style -%}
+  .vtx-customer__card {
+    max-width: 46rem;
+    margin-inline: auto;
+    background: var(--vtx-bg-card);
+    border: 1px solid var(--vtx-border-subtle);
+    border-radius: 1.6rem;
+    padding: 3.2rem;
+    display: flex;
+    flex-direction: column;
+    gap: 1.8rem;
+  }
+  .vtx-customer__errors {
+    color: #FF2D78;
+    font-size: 1.4rem;
+    padding: 1rem 1.4rem;
+    background: rgba(255, 45, 120, 0.08);
+    border: 1px solid rgba(255, 45, 120, 0.28);
+    border-radius: 0.8rem;
+  }
+  .vtx-customer__success {
+    color: var(--vtx-neon-primary);
+    font-size: 1.4rem;
+    padding: 1rem 1.4rem;
+    background: rgba(0, 255, 136, .07);
+    border: 1px solid rgba(0, 255, 136, .2);
+    border-radius: 0.8rem;
+  }
+  .vtx-customer__submit {
+    width: 100%;
+    justify-content: center;
+  }
+  .vtx-customer__alt-link {
+    font-size: 1.4rem;
+    color: var(--vtx-text-muted);
+    text-align: center;
+  }
+  .vtx-customer__alt-link a {
+    color: var(--vtx-neon-secondary);
+  }
+  .vtx-customer__table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 1.4rem;
+  }
+  .vtx-customer__table th {
+    text-align: left;
+    padding: 0.8rem 1rem;
+    font-size: 1.1rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--vtx-text-muted);
+    border-bottom: 1px solid var(--vtx-border-subtle);
+  }
+  .vtx-customer__table td {
+    padding: 1.2rem 1rem;
+    border-bottom: 1px solid var(--vtx-border-subtle);
+    color: var(--vtx-text-secondary);
+  }
+  .vtx-customer__table tr:last-child td {
+    border-bottom: none;
+  }
+  .vtx-customer__table a {
+    color: var(--vtx-neon-secondary);
+  }
+{%- endstyle -%}
+{%- style -%}
+  .vtx-customer__account-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.6rem;
+    margin-bottom: 3.2rem;
+    flex-wrap: wrap;
+  }
+  .vtx-customer__account-grid {
+    display: grid;
+    gap: 3.2rem;
+    grid-template-columns: 1fr;
+  }
+  @media screen and (min-width: 990px) {
+    .vtx-customer__account-grid {
+      grid-template-columns: 1fr 28rem;
+      align-items: start;
+    }
+  }
+  .vtx-customer__account-sidebar {
+    display: flex;
+    flex-direction: column;
+    gap: 1.6rem;
+  }
+  .vtx-customer__address-card {
+    background: var(--vtx-bg-card);
+    border: 1px solid var(--vtx-border-subtle);
+    border-radius: 1.2rem;
+    padding: 2rem;
+  }
+{%- endstyle -%}
+
+{% schema %}
+  {
+    "name": "Customer account",
+    "settings": [
+      {
+        "type": "color_scheme",
+        "id": "color_scheme",
+        "label": "Color scheme",
+        "default": "scheme-1"
+      }
+    ]
+  }
+{% endschema %}

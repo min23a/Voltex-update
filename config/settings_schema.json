@@ -1,0 +1,1035 @@
+[
+  {
+    "name": "theme_info",
+    "theme_name": "Voltex",
+    "theme_version": "1.0.0",
+    "theme_author": "Voltex Themes",
+    "theme_documentation_url": "https://voltexthemes.com/docs",
+    "theme_support_url": "https://voltexthemes.com/support"
+  },
+  {
+    "name": "Theme features",
+    "settings": [
+      {
+        "type": "header",
+        "content": "Dark / light mode"
+      },
+      {
+        "type": "checkbox",
+        "id": "voltex_dark_default",
+        "label": "Default to dark mode",
+        "default": true
+      },
+      {
+        "type": "checkbox",
+        "id": "voltex_show_theme_toggle",
+        "label": "Show mode toggle in header",
+        "default": true
+      },
+      {
+        "type": "header",
+        "content": "Cyberpunk effects"
+      },
+      {
+        "type": "checkbox",
+        "id": "voltex_scanlines",
+        "label": "Show scanline overlay",
+        "default": true
+      },
+      {
+        "type": "checkbox",
+        "id": "voltex_glitch_effects",
+        "label": "Enable glitch animations",
+        "default": true
+      },
+      {
+        "type": "select",
+        "id": "voltex_accent_color",
+        "label": "Primary accent",
+        "options": [
+          { "value": "green",  "label": "Neon green" },
+          { "value": "cyan",   "label": "Electric cyan" },
+          { "value": "purple", "label": "Neon purple" },
+          { "value": "pink",   "label": "Hot pink" }
+        ],
+        "default": "green"
+      },
+      {
+        "type": "select",
+        "id": "voltex_accent_secondary",
+        "label": "Secondary accent",
+        "options": [
+          { "value": "cyan",   "label": "Electric cyan" },
+          { "value": "green",  "label": "Neon green" },
+          { "value": "purple", "label": "Neon purple" },
+          { "value": "pink",   "label": "Hot pink" }
+        ],
+        "default": "cyan"
+      }
+    ]
+  },
+  {
+    "name": "Logo",
+    "settings": [
+      {
+        "type": "image_picker",
+        "id": "logo",
+        "label": "Logo image"
+      },
+      {
+        "type": "range",
+        "id": "logo_width",
+        "min": 50,
+        "max": 300,
+        "step": 10,
+        "default": 120,
+        "unit": "px",
+        "label": "Custom logo width"
+      },
+      {
+        "type": "image_picker",
+        "id": "favicon",
+        "label": "Favicon image",
+        "info": "Will be scaled down to 32×32px"
+      }
+    ]
+  },
+  {
+    "name": "Colors",
+    "settings": [
+      {
+        "type": "color_scheme_group",
+        "id": "color_schemes",
+        "definition": [
+          {
+            "type": "color",
+            "id": "background",
+            "label": "Background"
+          },
+          {
+            "type": "color_background",
+            "id": "background_gradient",
+            "label": "Background gradient"
+          },
+          {
+            "type": "color",
+            "id": "text",
+            "label": "Text"
+          },
+          {
+            "type": "color",
+            "id": "button",
+            "label": "Button background"
+          },
+          {
+            "type": "color",
+            "id": "button_border",
+            "label": "Button border"
+          },
+          {
+            "type": "color",
+            "id": "button_label",
+            "label": "Button label"
+          },
+          {
+            "type": "color",
+            "id": "secondary_button_label",
+            "label": "Secondary button label"
+          },
+          {
+            "type": "color",
+            "id": "secondary_button_border",
+            "label": "Secondary button border"
+          },
+          {
+            "type": "color",
+            "id": "shadow",
+            "label": "Shadow"
+          },
+          {
+            "type": "color",
+            "id": "link",
+            "label": "Link"
+          }
+        ],
+        "role": {
+          "background": "background",
+          "text": "text",
+          "primary_button": "button",
+          "primary_button_border": "button_border",
+          "on_primary_button": "button_label",
+          "secondary_button": "background",
+          "secondary_button_border": "secondary_button_border",
+          "on_secondary_button": "secondary_button_label",
+          "links": "link",
+          "icons": "text"
+        }
+      },
+      {
+        "type": "header",
+        "content": "Dark mode palette"
+      },
+      {
+        "type": "color",
+        "id": "dark_bg_base",
+        "label": "Dark — page background",
+        "default": "#0A0A0F"
+      },
+      {
+        "type": "color",
+        "id": "dark_bg_surface",
+        "label": "Dark — surface",
+        "default": "#0F0F18"
+      },
+      {
+        "type": "color",
+        "id": "dark_bg_card",
+        "label": "Dark — card background",
+        "default": "#13131E"
+      },
+      {
+        "type": "color",
+        "id": "dark_bg_elevated",
+        "label": "Dark — elevated background",
+        "default": "#1A1A2A"
+      },
+      {
+        "type": "color",
+        "id": "dark_text_primary",
+        "label": "Dark — primary text",
+        "default": "#EAEAF4"
+      },
+      {
+        "type": "color",
+        "id": "dark_text_secondary",
+        "label": "Dark — secondary text",
+        "default": "#A0A0C0"
+      },
+      {
+        "type": "color",
+        "id": "dark_text_muted",
+        "label": "Dark — muted text",
+        "default": "#5A5A7A"
+      },
+      {
+        "type": "color",
+        "id": "dark_neon_primary",
+        "label": "Dark — primary neon",
+        "default": "#00FF88"
+      },
+      {
+        "type": "color",
+        "id": "dark_neon_secondary",
+        "label": "Dark — secondary neon",
+        "default": "#00D4FF"
+      },
+      {
+        "type": "color",
+        "id": "dark_border_default",
+        "label": "Dark — border color",
+        "default": "#00FF88"
+      },
+      {
+        "type": "header",
+        "content": "Light mode palette"
+      },
+      {
+        "type": "color",
+        "id": "light_bg_base",
+        "label": "Light — page background",
+        "default": "#F0F2F7"
+      },
+      {
+        "type": "color",
+        "id": "light_bg_surface",
+        "label": "Light — surface",
+        "default": "#F8F9FC"
+      },
+      {
+        "type": "color",
+        "id": "light_bg_card",
+        "label": "Light — card background",
+        "default": "#FFFFFF"
+      },
+      {
+        "type": "color",
+        "id": "light_bg_elevated",
+        "label": "Light — elevated background",
+        "default": "#EAEDF5"
+      },
+      {
+        "type": "color",
+        "id": "light_text_primary",
+        "label": "Light — primary text",
+        "default": "#0D0D1A"
+      },
+      {
+        "type": "color",
+        "id": "light_text_secondary",
+        "label": "Light — secondary text",
+        "default": "#2E2E4A"
+      },
+      {
+        "type": "color",
+        "id": "light_text_muted",
+        "label": "Light — muted text",
+        "default": "#6B6B8A"
+      },
+      {
+        "type": "color",
+        "id": "light_neon_primary",
+        "label": "Light — primary accent",
+        "default": "#007A42"
+      },
+      {
+        "type": "color",
+        "id": "light_neon_secondary",
+        "label": "Light — secondary accent",
+        "default": "#005FA3"
+      },
+      {
+        "type": "color",
+        "id": "light_border_default",
+        "label": "Light — border color",
+        "default": "#1E1E50"
+      }
+    ]
+  },
+  {
+    "name": "Typography",
+    "settings": [
+      {
+        "type": "header",
+        "content": "Headings"
+      },
+      {
+        "type": "font_picker",
+        "id": "type_header_font",
+        "label": "Font",
+        "default": "oswald_n6"
+      },
+      {
+        "type": "range",
+        "id": "heading_scale",
+        "min": 75,
+        "max": 150,
+        "step": 5,
+        "unit": "%",
+        "label": "Font size scale",
+        "default": 100
+      },
+      {
+        "type": "header",
+        "content": "Body"
+      },
+      {
+        "type": "font_picker",
+        "id": "type_body_font",
+        "label": "Font",
+        "default": "inter_n4"
+      },
+      {
+        "type": "range",
+        "id": "body_scale",
+        "min": 75,
+        "max": 150,
+        "step": 5,
+        "unit": "%",
+        "label": "Font size scale",
+        "default": 100
+      }
+    ]
+  },
+  {
+    "name": "Layout",
+    "settings": [
+      {
+        "type": "range",
+        "id": "page_width",
+        "min": 1000,
+        "max": 1600,
+        "step": 20,
+        "default": 1200,
+        "unit": "px",
+        "label": "Page width"
+      },
+      {
+        "type": "range",
+        "id": "spacing_sections",
+        "min": 0,
+        "max": 100,
+        "step": 4,
+        "default": 0,
+        "unit": "px",
+        "label": "Vertical space between sections"
+      },
+      {
+        "type": "range",
+        "id": "spacing_grid_horizontal",
+        "min": 4,
+        "max": 40,
+        "step": 4,
+        "default": 16,
+        "unit": "px",
+        "label": "Horizontal space between grid items"
+      },
+      {
+        "type": "range",
+        "id": "spacing_grid_vertical",
+        "min": 4,
+        "max": 40,
+        "step": 4,
+        "default": 16,
+        "unit": "px",
+        "label": "Vertical space between grid items"
+      }
+    ]
+  },
+  {
+    "name": "Animations",
+    "settings": [
+      {
+        "type": "checkbox",
+        "id": "animations_reveal_on_scroll",
+        "label": "Reveal sections on scroll",
+        "default": true
+      },
+      {
+        "type": "select",
+        "id": "animations_hover_elements",
+        "label": "Hover effect on cards",
+        "options": [
+          { "value": "none",      "label": "None" },
+          { "value": "lift",      "label": "Lift" },
+          { "value": "zoom",      "label": "Zoom in" },
+          { "value": "scale-up",  "label": "Scale up" }
+        ],
+        "default": "lift"
+      }
+    ]
+  },
+  {
+    "name": "Buttons",
+    "settings": [
+      {
+        "type": "range",
+        "id": "buttons_border_thickness",
+        "min": 0,
+        "max": 12,
+        "step": 1,
+        "default": 1,
+        "unit": "px",
+        "label": "Border thickness"
+      },
+      {
+        "type": "range",
+        "id": "buttons_border_opacity",
+        "min": 0,
+        "max": 100,
+        "step": 5,
+        "default": 100,
+        "unit": "%",
+        "label": "Border opacity"
+      },
+      {
+        "type": "range",
+        "id": "buttons_radius",
+        "min": 0,
+        "max": 40,
+        "step": 2,
+        "default": 8,
+        "unit": "px",
+        "label": "Corner radius"
+      },
+      {
+        "type": "range",
+        "id": "buttons_shadow_opacity",
+        "min": 0,
+        "max": 100,
+        "step": 5,
+        "default": 0,
+        "unit": "%",
+        "label": "Shadow opacity"
+      }
+    ]
+  },
+  {
+    "name": "Variant pills",
+    "settings": [
+      {
+        "type": "range",
+        "id": "variant_pills_border_thickness",
+        "min": 0,
+        "max": 10,
+        "step": 1,
+        "default": 1,
+        "unit": "px",
+        "label": "Border thickness"
+      },
+      {
+        "type": "range",
+        "id": "variant_pills_border_opacity",
+        "min": 0,
+        "max": 100,
+        "step": 5,
+        "default": 55,
+        "unit": "%",
+        "label": "Border opacity"
+      },
+      {
+        "type": "range",
+        "id": "variant_pills_radius",
+        "min": 0,
+        "max": 40,
+        "step": 2,
+        "default": 8,
+        "unit": "px",
+        "label": "Corner radius"
+      }
+    ]
+  },
+  {
+    "name": "Input fields",
+    "settings": [
+      {
+        "type": "range",
+        "id": "inputs_border_thickness",
+        "min": 0,
+        "max": 12,
+        "step": 1,
+        "default": 1,
+        "unit": "px",
+        "label": "Border thickness"
+      },
+      {
+        "type": "range",
+        "id": "inputs_border_opacity",
+        "min": 0,
+        "max": 100,
+        "step": 5,
+        "default": 55,
+        "unit": "%",
+        "label": "Border opacity"
+      },
+      {
+        "type": "range",
+        "id": "inputs_radius",
+        "min": 0,
+        "max": 40,
+        "step": 2,
+        "default": 8,
+        "unit": "px",
+        "label": "Corner radius"
+      }
+    ]
+  },
+  {
+    "name": "Cards",
+    "settings": [
+      {
+        "type": "select",
+        "id": "card_style",
+        "label": "Style",
+        "options": [
+          { "value": "standard", "label": "Standard" },
+          { "value": "card",     "label": "Card" }
+        ],
+        "default": "card"
+      },
+      {
+        "type": "range",
+        "id": "card_image_padding",
+        "min": 0,
+        "max": 30,
+        "step": 2,
+        "default": 0,
+        "unit": "px",
+        "label": "Image padding"
+      },
+      {
+        "type": "select",
+        "id": "card_text_alignment",
+        "label": "Text alignment",
+        "options": [
+          { "value": "left",   "label": "Left" },
+          { "value": "center", "label": "Center" },
+          { "value": "right",  "label": "Right" }
+        ],
+        "default": "left"
+      },
+      {
+        "type": "color_scheme",
+        "id": "card_color_scheme",
+        "label": "Color scheme",
+        "default": "scheme-2"
+      },
+      {
+        "type": "range",
+        "id": "card_border_thickness",
+        "min": 0,
+        "max": 12,
+        "step": 1,
+        "default": 1,
+        "unit": "px",
+        "label": "Border thickness"
+      },
+      {
+        "type": "range",
+        "id": "card_border_opacity",
+        "min": 0,
+        "max": 100,
+        "step": 1,
+        "default": 10,
+        "unit": "%",
+        "label": "Border opacity"
+      },
+      {
+        "type": "range",
+        "id": "card_corner_radius",
+        "min": 0,
+        "max": 40,
+        "step": 2,
+        "default": 12,
+        "unit": "px",
+        "label": "Corner radius"
+      },
+      {
+        "type": "range",
+        "id": "card_shadow_opacity",
+        "min": 0,
+        "max": 100,
+        "step": 5,
+        "default": 60,
+        "unit": "%",
+        "label": "Shadow opacity"
+      }
+    ]
+  },
+  {
+    "name": "Collection cards",
+    "settings": [
+      {
+        "type": "select",
+        "id": "collection_card_style",
+        "label": "Style",
+        "options": [
+          { "value": "standard", "label": "Standard" },
+          { "value": "card",     "label": "Card" }
+        ],
+        "default": "card"
+      },
+      {
+        "type": "range",
+        "id": "collection_card_image_padding",
+        "min": 0,
+        "max": 30,
+        "step": 2,
+        "default": 0,
+        "unit": "px",
+        "label": "Image padding"
+      },
+      {
+        "type": "select",
+        "id": "collection_card_text_alignment",
+        "label": "Text alignment",
+        "options": [
+          { "value": "left",   "label": "Left" },
+          { "value": "center", "label": "Center" },
+          { "value": "right",  "label": "Right" }
+        ],
+        "default": "center"
+      },
+      {
+        "type": "color_scheme",
+        "id": "collection_card_color_scheme",
+        "label": "Color scheme",
+        "default": "scheme-2"
+      },
+      {
+        "type": "range",
+        "id": "collection_card_corner_radius",
+        "min": 0,
+        "max": 40,
+        "step": 2,
+        "default": 12,
+        "unit": "px",
+        "label": "Corner radius"
+      }
+    ]
+  },
+  {
+    "name": "Blog cards",
+    "settings": [
+      {
+        "type": "select",
+        "id": "blog_card_style",
+        "label": "Style",
+        "options": [
+          { "value": "standard", "label": "Standard" },
+          { "value": "card",     "label": "Card" }
+        ],
+        "default": "card"
+      },
+      {
+        "type": "range",
+        "id": "blog_card_image_padding",
+        "min": 0,
+        "max": 30,
+        "step": 2,
+        "default": 0,
+        "unit": "px",
+        "label": "Image padding"
+      },
+      {
+        "type": "select",
+        "id": "blog_card_text_alignment",
+        "label": "Text alignment",
+        "options": [
+          { "value": "left",   "label": "Left" },
+          { "value": "center", "label": "Center" }
+        ],
+        "default": "left"
+      },
+      {
+        "type": "color_scheme",
+        "id": "blog_card_color_scheme",
+        "label": "Color scheme",
+        "default": "scheme-2"
+      },
+      {
+        "type": "range",
+        "id": "blog_card_corner_radius",
+        "min": 0,
+        "max": 40,
+        "step": 2,
+        "default": 12,
+        "unit": "px",
+        "label": "Corner radius"
+      }
+    ]
+  },
+  {
+    "name": "Content containers",
+    "settings": [
+      {
+        "type": "range",
+        "id": "text_boxes_border_thickness",
+        "min": 0,
+        "max": 12,
+        "step": 1,
+        "default": 1,
+        "unit": "px",
+        "label": "Border thickness"
+      },
+      {
+        "type": "range",
+        "id": "text_boxes_border_opacity",
+        "min": 0,
+        "max": 100,
+        "step": 5,
+        "default": 20,
+        "unit": "%",
+        "label": "Border opacity"
+      },
+      {
+        "type": "range",
+        "id": "text_boxes_radius",
+        "min": 0,
+        "max": 40,
+        "step": 2,
+        "default": 8,
+        "unit": "px",
+        "label": "Corner radius"
+      }
+    ]
+  },
+  {
+    "name": "Media",
+    "settings": [
+      {
+        "type": "range",
+        "id": "media_border_thickness",
+        "min": 0,
+        "max": 12,
+        "step": 1,
+        "default": 1,
+        "unit": "px",
+        "label": "Border thickness"
+      },
+      {
+        "type": "range",
+        "id": "media_border_opacity",
+        "min": 0,
+        "max": 100,
+        "step": 5,
+        "default": 20,
+        "unit": "%",
+        "label": "Border opacity"
+      },
+      {
+        "type": "range",
+        "id": "media_radius",
+        "min": 0,
+        "max": 40,
+        "step": 2,
+        "default": 12,
+        "unit": "px",
+        "label": "Corner radius"
+      }
+    ]
+  },
+  {
+    "name": "Popups",
+    "settings": [
+      {
+        "type": "range",
+        "id": "popup_border_thickness",
+        "min": 0,
+        "max": 12,
+        "step": 1,
+        "default": 1,
+        "unit": "px",
+        "label": "Border thickness"
+      },
+      {
+        "type": "range",
+        "id": "popup_border_opacity",
+        "min": 0,
+        "max": 100,
+        "step": 5,
+        "default": 25,
+        "unit": "%",
+        "label": "Border opacity"
+      },
+      {
+        "type": "range",
+        "id": "popup_corner_radius",
+        "min": 0,
+        "max": 40,
+        "step": 2,
+        "default": 12,
+        "unit": "px",
+        "label": "Corner radius"
+      }
+    ]
+  },
+  {
+    "name": "Drawers",
+    "settings": [
+      {
+        "type": "range",
+        "id": "drawer_border_thickness",
+        "min": 0,
+        "max": 12,
+        "step": 1,
+        "default": 1,
+        "unit": "px",
+        "label": "Border thickness"
+      },
+      {
+        "type": "range",
+        "id": "drawer_border_opacity",
+        "min": 0,
+        "max": 100,
+        "step": 5,
+        "default": 20,
+        "unit": "%",
+        "label": "Border opacity"
+      }
+    ]
+  },
+  {
+    "name": "Badges",
+    "settings": [
+      {
+        "type": "select",
+        "id": "badge_position",
+        "label": "Position",
+        "options": [
+          { "value": "bottom left",  "label": "Bottom left" },
+          { "value": "bottom right", "label": "Bottom right" },
+          { "value": "top left",     "label": "Top left" },
+          { "value": "top right",    "label": "Top right" }
+        ],
+        "default": "top left"
+      },
+      {
+        "type": "range",
+        "id": "badge_corner_radius",
+        "min": 0,
+        "max": 40,
+        "step": 2,
+        "default": 4,
+        "unit": "px",
+        "label": "Corner radius"
+      },
+      {
+        "type": "color_scheme",
+        "id": "sale_badge_color_scheme",
+        "label": "Sale badge color scheme",
+        "default": "scheme-4"
+      },
+      {
+        "type": "color_scheme",
+        "id": "sold_out_badge_color_scheme",
+        "label": "Sold out badge color scheme",
+        "default": "scheme-3"
+      }
+    ]
+  },
+  {
+    "name": "Brand information",
+    "settings": [
+      {
+        "type": "paragraph",
+        "content": "Add a brand description to show in the footer or other brand-focused sections."
+      },
+      {
+        "type": "text",
+        "id": "brand_headline",
+        "label": "Heading"
+      },
+      {
+        "type": "richtext",
+        "id": "brand_description",
+        "label": "Description"
+      },
+      {
+        "type": "image_picker",
+        "id": "brand_image",
+        "label": "Image"
+      },
+      {
+        "type": "range",
+        "id": "brand_image_width",
+        "min": 50,
+        "max": 1000,
+        "step": 10,
+        "default": 100,
+        "unit": "px",
+        "label": "Image width"
+      }
+    ]
+  },
+  {
+    "name": "Social media",
+    "settings": [
+      {
+        "type": "url",
+        "id": "social_facebook_link",
+        "label": "Facebook",
+        "info": "Link your Facebook account"
+      },
+      {
+        "type": "url",
+        "id": "social_instagram_link",
+        "label": "Instagram",
+        "info": "Link your Instagram account"
+      },
+      {
+        "type": "url",
+        "id": "social_youtube_link",
+        "label": "YouTube",
+        "info": "Link your YouTube channel"
+      },
+      {
+        "type": "url",
+        "id": "social_tiktok_link",
+        "label": "TikTok",
+        "info": "Link your TikTok account"
+      },
+      {
+        "type": "url",
+        "id": "social_twitter_link",
+        "label": "X (Twitter)",
+        "info": "Link your X account"
+      },
+      {
+        "type": "url",
+        "id": "social_pinterest_link",
+        "label": "Pinterest",
+        "info": "Link your Pinterest account"
+      },
+      {
+        "type": "url",
+        "id": "social_snapchat_link",
+        "label": "Snapchat",
+        "info": "Link your Snapchat account"
+      }
+    ]
+  },
+  {
+    "name": "Search",
+    "settings": [
+      {
+        "type": "checkbox",
+        "id": "predictive_search_enabled",
+        "label": "Enable predictive search",
+        "default": true
+      },
+      {
+        "type": "checkbox",
+        "id": "predictive_search_show_vendor",
+        "label": "Show vendor in results",
+        "default": false
+      },
+      {
+        "type": "checkbox",
+        "id": "predictive_search_show_price",
+        "label": "Show price in results",
+        "default": true
+      }
+    ]
+  },
+  {
+    "name": "Currency format",
+    "settings": [
+      {
+        "type": "checkbox",
+        "id": "currency_code_enabled",
+        "label": "Show currency code",
+        "info": "Adds the currency code after the price (e.g. USD, EUR).",
+        "default": false
+      }
+    ]
+  },
+  {
+    "name": "Cart",
+    "settings": [
+      {
+        "type": "select",
+        "id": "cart_type",
+        "label": "Type",
+        "options": [
+          { "value": "drawer", "label": "Drawer" },
+          { "value": "page",   "label": "Page" },
+          { "value": "notification", "label": "Notification" }
+        ],
+        "default": "drawer"
+      },
+      {
+        "type": "checkbox",
+        "id": "show_vendor",
+        "label": "Show vendor",
+        "default": false
+      },
+      {
+        "type": "checkbox",
+        "id": "show_cart_note",
+        "label": "Enable cart note",
+        "default": true
+      },
+      {
+        "type": "color_scheme",
+        "id": "cart_color_scheme",
+        "label": "Color scheme",
+        "default": "scheme-1"
+      },
+      {
+        "type": "collection",
+        "id": "cart_drawer_collection",
+        "label": "Featured collection in cart"
+      }
+    ]
+  }
+]
